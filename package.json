@@ -1,0 +1,30 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "seed": "npm --workspace=server run seed",
+    "test": "npm --workspace=server run test",
+    "test:load": "node server/test/load/load.js",
+    "lint": "eslint .",
+    "build": "npm --workspace=client run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0"
+  }
+}
