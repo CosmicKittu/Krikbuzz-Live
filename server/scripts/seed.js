@@ -45,6 +45,27 @@ export const DEMO_TEAMS = [
   },
 ];
 
+/** Public test login. Its password is in the repo, so it must only exist on a local database. */
+export const MOCK_ADMIN = {
+  email: 'demo.admin@krikbuzz.live',
+  password: 'demo-admin-123',
+  name: 'Demo Admin',
+};
+
+export function canSeedMockAdmin({ nodeEnv, mongodbUri }) {
+  const isLocal = /^mongodb:\/\/(?:[^@/]*@)?(?:127\.0\.0\.1|localhost)(?::\d+)?(?:[/?]|$)/.test(mongodbUri);
+  return nodeEnv !== 'production' && isLocal;
+}
+
+async function seedMockAdmin() {
+  const passwordHash = await bcrypt.hash(MOCK_ADMIN.password, BCRYPT_ROUNDS);
+  await User.updateOne(
+    { email: MOCK_ADMIN.email },
+    { $set: { name: MOCK_ADMIN.name, passwordHash, role: 'admin' } },
+    { upsert: true }
+  );
+}
+
 export async function seedDatabase() {
   const passwordHash = await bcrypt.hash(config.adminPassword, BCRYPT_ROUNDS);
 
@@ -87,6 +108,10 @@ async function run() {
   try {
     const { admin, match } = await seedDatabase();
     await seedSampleMatches();
+    if (canSeedMockAdmin(config)) {
+      await seedMockAdmin();
+      console.log(`Mock admin (local only): ${MOCK_ADMIN.email} / ${MOCK_ADMIN.password}`);
+    }
     console.log(`Seed complete: admin=${admin.email} (${admin.role}), match=${match.matchId}`);
   } finally {
     await mongoose.disconnect();

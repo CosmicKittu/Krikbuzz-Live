@@ -59,7 +59,7 @@ Use npm workspaces and provide these root scripts:
 
 ```
 npm run dev         server and client together
-npm run seed        admin user and demo match (safe to re-run)
+npm run seed        admin user, matches and a local-only mock admin (safe to re-run)
 npm test            unit and contract tests
 npm run test:load   50 WebSocket clients against BASE_URL
 npm run lint

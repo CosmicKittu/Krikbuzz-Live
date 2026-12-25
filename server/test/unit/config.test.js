@@ -1,3 +1,4 @@
+import { canSeedMockAdmin } from '../../scripts/seed.js';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config.js';
 
@@ -17,5 +18,15 @@ describe('server/config', () => {
 
   it('rejects default JWT secret in production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('allows the mock admin only on a local, non-production database', () => {
+    const ok = (mongodbUri, nodeEnv = 'development') => canSeedMockAdmin({ mongodbUri, nodeEnv });
+    expect(ok('mongodb://127.0.0.1:27017/krikbuzz')).toBe(true);
+    expect(ok('mongodb://user:pass@localhost:27017/krikbuzz')).toBe(true);
+    expect(ok('mongodb://127.0.0.1:27017/krikbuzz', 'production')).toBe(false);
+    expect(ok('mongodb+srv://user:pass@cluster0.example.net/krikbuzz')).toBe(false);
+    expect(ok('mongodb://localhost.example.net:27017/krikbuzz')).toBe(false);
+    expect(ok('mongodb://127.0.0.1:27017,db.example.net:27017/krikbuzz')).toBe(false);
   });
 });

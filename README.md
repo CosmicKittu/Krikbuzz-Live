@@ -81,4 +81,5 @@ All environment variables are listed in [`.env.example`](./.env.example) and val
 ## Seeded Test Account
 
 - **Admin:** `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (defaults to `admin@krikbuzz.live` / `changeme123` locally).
+- **Mock admin (local only):** `demo.admin@krikbuzz.live` / `demo-admin-123`, added by `npm run seed`. It is skipped in production and on any database that is not on this machine.
 - **Fan:** Sign up via the UI or `POST /api/auth/signup`.
