@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import AuthModal from './AuthModal.jsx';
+import { Cloud, Doodle, GroundStrip } from './Doodles.jsx';
 
 const NAV_ITEMS = [
   { id: 'live', label: 'Live' },
@@ -43,33 +44,18 @@ export default function Layout({ children }) {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen pb-16 text-slate-100 lg:pb-6">
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#081020]/95 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col overflow-x-clip pb-14 lg:pb-0">
+      <header className="sticky top-0 z-30 border-b-[2.5px] border-ink bg-card">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
           {/* Left: Brand + Desktop Nav */}
           <div className="flex items-center gap-6">
             <Link
               to="/"
-              className="flex items-center gap-2 text-base font-extrabold tracking-tight text-white sm:text-lg"
+              className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink sm:text-lg"
             >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-none bg-emerald-500 text-xs font-black text-slate-950"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M7.5 6.5c2 3.5 2 7.5 0 11M16.5 6.5c-2 3.5-2 7.5 0 11" />
-                </svg>
-              </span>
-              <span className="flex items-center">
-                Krikbuzz
-                <span className="ml-1 text-sky-400">
-                  Live
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="ml-1 -mt-2.5 inline-block h-1.5 w-1.5 rounded-none bg-emerald-400"
-                />
+              <Doodle name="ball" className="h-8 w-8" />
+              <span className="font-display text-2xl leading-none font-black tracking-wide">
+                Krikbuzz <span className="text-coral-deep">Live</span>
               </span>
             </Link>
 
@@ -82,12 +68,25 @@ export default function Layout({ children }) {
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     className={`relative px-3.5 py-2 text-sm font-semibold transition ${
-                      active ? 'text-white' : 'text-slate-400 hover:text-slate-100'
+                      active ? 'text-ink' : 'text-ink-soft hover:text-ink'
                     }`}
                   >
                     {item.label}
                     {active && (
-                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-none bg-sky-400" />
+                      <svg
+                        viewBox="0 0 60 8"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                        className="absolute right-2 -bottom-0.5 left-2 h-2 w-[calc(100%-1rem)]"
+                      >
+                        <path
+                          d="M2 5q7-6 14 0t14 0 14 0 14 0"
+                          fill="none"
+                          stroke="var(--color-coral)"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      </svg>
                     )}
                   </button>
                 );
@@ -104,7 +103,7 @@ export default function Layout({ children }) {
               <div className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
                 >
                   <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor">
                     <path
@@ -120,14 +119,14 @@ export default function Layout({ children }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search players, teams, matches..."
-                  className="w-56 rounded-none border border-slate-700/80 bg-[#0d1729] py-1.5 pr-3 pl-8 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500/70"
+                  className="w-56 rounded-doodle border-2 border-ink bg-paper py-1.5 pr-3 pl-8 text-xs text-ink placeholder-ink-soft focus:border-ink"
                 />
               </div>
             </form>
 
             <Link
               to="/match/demo"
-              className="hidden rounded-none border border-slate-700/80 bg-[#0e1a30] px-3 py-1.5 text-[11px] font-bold tracking-wider text-slate-300 uppercase hover:border-sky-500/50 hover:text-white xl:inline-flex"
+              className="hidden rounded-doodle border-2 border-ink bg-paper px-3 py-1.5 text-xs font-bold tracking-wider text-ink-soft uppercase hover:border-ink hover:text-ink xl:inline-flex"
             >
               T20 LIVE · DEMO MATCH
             </Link>
@@ -135,18 +134,18 @@ export default function Layout({ children }) {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <div
-                  className="flex h-8 w-8 items-center justify-center rounded-none border border-slate-600 bg-slate-800 text-xs font-bold text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-doodle border-2 border-ink bg-paper text-xs font-bold text-ink"
                   title={`${user.name} (${user.role})`}
                 >
                   {initials}
                 </div>
-                <span className="hidden text-xs font-medium text-slate-200 sm:inline">
+                <span className="hidden text-xs font-medium text-ink sm:inline">
                   {user.name}
                 </span>
                 <button
                   type="button"
                   onClick={logout}
-                  className="rounded-none border border-slate-700/80 bg-[#0e1a30] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+                  className="rounded-doodle border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink"
                 >
                   Log Out
                 </button>
@@ -155,7 +154,7 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="rounded-none bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                className="kb-btn px-3.5 py-1.5 text-xs font-bold"
               >
                 Sign In
               </button>
@@ -164,7 +163,14 @@ export default function Layout({ children }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1360px] px-3 py-4 sm:px-5">{children}</main>
+      <main className="relative mx-auto w-full max-w-[1360px] flex-1 px-3 py-4 sm:px-5">
+        {children}
+      </main>
+      <footer className="relative mt-10">
+        <Cloud className="doodle-drift absolute -top-6 left-[8%] h-10 w-20" />
+        <Cloud className="doodle-drift absolute -top-2 right-[14%] h-8 w-16" />
+        <GroundStrip />
+      </footer>
       <AuthModal />
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { Doodle } from './Doodles.jsx';
 
 export default function AuthModal() {
   const { modalOpen, closeAuthModal, login, signup } = useAuth();
@@ -32,37 +33,38 @@ export default function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-md rounded-none border border-slate-700/80 bg-[#0e1a30] p-6 shadow-2xl">
+      <div className="kb-card w-full max-w-md p-6">
         <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="text-lg font-bold text-white">
+          <h2 id="auth-modal-title" className="flex items-center gap-2 font-display text-2xl text-ink">
+            <Doodle name="bat" className="h-9 w-9" />
             {mode === 'login' ? 'Sign in to Krikbuzz Live' : 'Create Fan Account'}
           </h2>
           <button
             type="button"
             onClick={closeAuthModal}
             aria-label="Close authentication modal"
-            className="rounded-none px-2 py-1 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="rounded-doodle px-2 py-1 text-sm text-ink-soft hover:bg-paper hover:text-ink"
           >
             Close
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-none bg-[#071020] p-1">
+        <div className="mt-4 grid grid-cols-2 gap-2 rounded-doodle bg-paper p-1">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setError(null);
             }}
-            className={`rounded-none py-1.5 text-sm font-semibold transition ${
+            className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
               mode === 'login'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-leaf text-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             Sign In
@@ -73,10 +75,10 @@ export default function AuthModal() {
               setMode('signup');
               setError(null);
             }}
-            className={`rounded-none py-1.5 text-sm font-semibold transition ${
+            className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
               mode === 'signup'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-leaf text-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             Sign Up
@@ -86,7 +88,7 @@ export default function AuthModal() {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="auth-name" className="block text-xs font-medium text-ink-soft">
                 Display Name
               </label>
               <input
@@ -98,13 +100,13 @@ export default function AuthModal() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Rohit Fan"
-                className="mt-1 w-full rounded-none border border-slate-700 bg-[#071020] px-3 py-2 text-sm text-white placeholder-slate-500"
+                className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-ink-soft">
               Email
             </label>
             <input
@@ -115,12 +117,12 @@ export default function AuthModal() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@example.com"
-              className="mt-1 w-full rounded-none border border-slate-700 bg-[#071020] px-3 py-2 text-sm text-white placeholder-slate-500"
+              className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-password" className="block text-xs font-medium text-ink-soft">
               Password (min 8 chars)
             </label>
             <input
@@ -132,14 +134,14 @@ export default function AuthModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1 w-full rounded-none border border-slate-700 bg-[#071020] px-3 py-2 text-sm text-white placeholder-slate-500"
+              className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
             />
           </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-none border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200"
+              className="rounded-doodle border-2 border-coral-deep bg-coral-soft px-3 py-2 text-xs text-coral-deep"
             >
               {error}
             </p>
@@ -148,7 +150,7 @@ export default function AuthModal() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-none bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+            className="w-full kb-btn px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
             {submitting
               ? 'Please wait...'

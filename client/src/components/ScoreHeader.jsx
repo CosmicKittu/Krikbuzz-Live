@@ -4,12 +4,12 @@ import StadiumVisualizer from './StadiumVisualizer.jsx';
 function TeamCrest({ shortName, variant = 'primary' }) {
   const styles =
     variant === 'primary'
-      ? 'bg-blue-600 border-blue-400 text-white'
-      : 'bg-amber-500 border-amber-300 text-slate-950';
+      ? 'bg-sky border-sky-deep text-ink'
+      : 'bg-sun border-sun-deep text-ink';
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border text-xs font-black tracking-tight sm:h-11 sm:w-11 sm:text-sm ${styles}`}
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-doodle border-2 text-xs font-black tracking-tight sm:h-11 sm:w-11 sm:text-sm ${styles}`}
     >
       {(shortName || 'TM').slice(0, 3)}
     </span>
@@ -17,13 +17,13 @@ function TeamCrest({ shortName, variant = 'primary' }) {
 }
 
 function getRecentBallClass(badge) {
-  if (badge === 'W') return 'bg-rose-500 text-white ring-1 ring-rose-300/60';
-  if (badge === '6') return 'bg-emerald-500 text-slate-950 ring-1 ring-emerald-300/70';
-  if (badge === '4') return 'bg-sky-500 text-white ring-1 ring-sky-300/70';
+  if (badge === 'W') return 'bg-coral text-ink';
+  if (badge === '6') return 'bg-leaf text-ink';
+  if (badge === '4') return 'bg-sky text-ink';
   if (badge.includes('Wd') || badge.includes('Nb') || badge.includes('B') || badge.includes('Lb')) {
-    return 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/50';
+    return 'bg-sun-soft text-sun-deep';
   }
-  return 'bg-slate-800/90 text-slate-200 ring-1 ring-slate-700';
+  return 'bg-paper text-ink';
 }
 
 export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
@@ -37,42 +37,42 @@ export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
   const opponent = activeInn.bowlingTeam?.shortName || (activeInnNum === 1 ? 'INN2' : 'INN1');
 
   return (
-    <div className="sticky top-[53px] z-20 -mx-3 mb-4 border-y border-slate-800/90 bg-[#0b1528]/95 px-3 py-2 backdrop-blur-md sm:-mx-5 sm:px-5">
+    <div className="sticky top-[54px] z-20 -mx-3 -mt-4 mb-4 sm:top-[58px] border-b-2 border-ink bg-sun-soft px-3 py-2 sm:-mx-5 sm:px-5">
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs tabular-nums">
-        <span className="font-extrabold text-white">
+        <span className="font-extrabold text-ink">
           {activeInn.battingTeam?.shortName} {activeInn.runs}/{activeInn.wickets}
         </span>
-        <span className="text-slate-400">{activeInn.overs} OV</span>
+        <span className="text-ink-soft">{activeInn.overs} OV</span>
         <span
           role="status"
           className={`inline-flex items-center gap-1 font-bold ${
-            isConnected ? 'text-rose-400' : 'text-amber-300'
+            isConnected ? 'text-coral-deep' : 'text-sun-deep'
           }`}
         >
           <span aria-hidden="true">●</span>
           {isConnected ? 'LIVE' : 'RECONNECTING...'}
         </span>
-        <span className="text-slate-500">vs</span>
-        <span className="font-bold text-slate-200">
+        <span className="text-ink-soft">vs</span>
+        <span className="font-bold text-ink">
           {opponent}
           {activeInnNum === 2 && inn1 ? ` ${inn1.runs}/${inn1.wickets}` : ''}
         </span>
         {activeInn.target !== null && !scorecard?.completed && (
-          <span className="text-amber-300">
+          <span className="text-sun-deep">
             NEED {Math.max(0, activeInn.target - activeInn.runs)} FROM{' '}
             {Math.max(0, activeInn.oversPerInnings * 6 - activeInn.legalBalls)} BALLS
           </span>
         )}
-        <span className="text-slate-400">
-          (CRR: <strong className="text-slate-100">{activeInn.runRate}</strong>
+        <span className="text-ink-soft">
+          (CRR: <strong className="text-ink">{activeInn.runRate}</strong>
           {activeInn.requiredRunRate !== null && (
             <>
-              {' · '}RRR: <strong className="text-slate-100">{activeInn.requiredRunRate}</strong>
+              {' · '}RRR: <strong className="text-ink">{activeInn.requiredRunRate}</strong>
             </>
           )}
           )
         </span>
-        <span className="hidden text-slate-500 sm:inline">Cycle {match?.cycle ?? 1}</span>
+        <span className="hidden text-ink-soft sm:inline">Cycle {match?.cycle ?? 1}</span>
       </div>
     </div>
   );
@@ -97,25 +97,25 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
   const statusPill =
     connectionStatus === 'connected'
-      ? { label: 'LIVE', classes: 'bg-rose-600 text-white' }
+      ? { label: 'LIVE', classes: 'bg-coral text-ink' }
       : connectionStatus === 'reconnecting'
-        ? { label: 'RECONNECTING...', classes: 'bg-amber-500 text-slate-950' }
-        : { label: 'CONNECTING...', classes: 'bg-sky-500 text-slate-950' };
+        ? { label: 'RECONNECTING...', classes: 'bg-sun text-ink' }
+        : { label: 'CONNECTING...', classes: 'bg-sky text-ink' };
 
   return (
     <section
       aria-label="Live scoreboard and stadium broadcast"
-      className="kb-card overflow-hidden rounded-none p-3.5 sm:p-5"
+      className="kb-card overflow-hidden p-3.5 sm:p-5"
     >
       {/* Top venue / live pill row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+        <p className="text-xs font-bold tracking-wider text-ink-soft uppercase">
           {match?.title || `Match ${match?.matchId}`} · Cycle {match?.cycle ?? 1} ·{' '}
           {match?.oversPerInnings ?? 20} Overs
         </p>
         <span
           role="status"
-          className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
+          className={`inline-flex items-center gap-1.5 rounded-doodle px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
         >
           <span aria-hidden="true">●</span>
           {statusPill.label}
@@ -131,14 +131,14 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
               <TeamCrest shortName={activeInn.battingTeam?.shortName} variant="primary" />
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                  <span className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                     {activeInn.battingTeam?.shortName || `INN ${activeInnNum}`}
                   </span>
-                  <span className="text-2xl font-black tabular-nums text-white sm:text-3xl">
+                  <span className="font-display text-4xl font-black tabular-nums text-ink sm:text-5xl">
                     {activeInn.runs}/{activeInn.wickets}
                   </span>
                 </div>
-                <p className="text-xs font-semibold tabular-nums text-slate-400">
+                <p className="text-xs font-semibold tabular-nums text-ink-soft">
                   {activeInn.overs} OVERS · {activeInn.battingTeam?.name}
                 </p>
               </div>
@@ -147,23 +147,23 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
             {/* Opposing team & chase target */}
             <div className="flex items-center gap-3 text-right">
               <div>
-                <div className="text-base font-extrabold tracking-tight text-slate-200 sm:text-lg">
+                <div className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
                   {activeInn.bowlingTeam?.shortName || 'OPP'}
                   {activeInnNum === 2 && inn1 && (
-                    <span className="ml-2 text-sm font-bold tabular-nums text-slate-400">
+                    <span className="ml-2 text-sm font-bold tabular-nums text-ink-soft">
                       {inn1.runs}/{inn1.wickets}
                     </span>
                   )}
                 </div>
                 {activeInn.target !== null && !scorecard?.completed ? (
-                  <p className="text-[11px] font-semibold tabular-nums text-amber-300 uppercase">
+                  <p className="text-xs font-semibold tabular-nums text-sun-deep uppercase">
                     Target {activeInn.target} · Need {Math.max(0, activeInn.target - activeInn.runs)}{' '}
                     from {Math.max(0, activeInn.oversPerInnings * 6 - activeInn.legalBalls)} balls
                   </p>
                 ) : scorecard?.result ? (
-                  <p className="text-xs font-bold text-emerald-300">{scorecard.result}</p>
+                  <p className="text-xs font-bold text-leaf-deep">{scorecard.result}</p>
                 ) : (
-                  <p className="text-[11px] font-medium text-slate-400 uppercase">
+                  <p className="text-xs font-medium text-ink-soft uppercase">
                     Innings {activeInnNum} in progress
                   </p>
                 )}
@@ -173,22 +173,22 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
           </div>
 
           {/* Metrics strip (CRR · RRR · Projected) */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-none border border-slate-800/80 bg-[#081020]/70 px-3 py-1.5 text-xs tabular-nums text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-doodle border-2 border-line bg-paper px-3 py-1.5 text-xs tabular-nums text-ink-soft">
             <span>
-              CRR: <strong className="text-white">{activeInn.runRate}</strong>
+              CRR: <strong className="text-ink">{activeInn.runRate}</strong>
             </span>
             {activeInn.requiredRunRate !== null && (
               <span>
-                RRR: <strong className="text-amber-300">{activeInn.requiredRunRate}</strong>
+                RRR: <strong className="text-sun-deep">{activeInn.requiredRunRate}</strong>
               </span>
             )}
             {projectedScore !== null && activeInnNum === 1 && (
               <span>
-                PROJECTED: <strong className="text-sky-300">{projectedScore}</strong>
+                PROJECTED: <strong className="text-sky-deep">{projectedScore}</strong>
               </span>
             )}
             <span>
-              EXTRAS: <strong className="text-slate-200">{activeInn.extras?.total ?? 0}</strong>
+              EXTRAS: <strong className="text-ink">{activeInn.extras?.total ?? 0}</strong>
             </span>
           </div>
 
@@ -196,12 +196,12 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
           <StadiumVisualizer latestBall={latestBall} />
 
           {/* Recent deliveries strip */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
-            <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+          <div className="flex flex-wrap items-center gap-2 border-b-2 border-dashed border-line pb-3">
+            <span className="text-xs font-bold tracking-wider text-ink-soft uppercase">
               Recent:
             </span>
             {recentBalls.length === 0 ? (
-              <span className="text-xs text-slate-500">Waiting for deliveries...</span>
+              <span className="text-xs text-ink-soft">Waiting for deliveries...</span>
             ) : (
               <div className="flex flex-wrap items-center gap-1.5" aria-label="Recent deliveries">
                 {recentBalls.map((b) => {
@@ -209,7 +209,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
                   return (
                     <span
                       key={b.seq}
-                      className={`inline-flex h-6 min-w-[24px] items-center justify-center rounded-none px-1.5 text-[11px] font-extrabold tabular-nums ${getRecentBallClass(badge)}`}
+                      className={`inline-flex h-7 min-w-[26px] items-center justify-center rounded-doodle border-2 border-ink px-1.5 text-xs font-extrabold tabular-nums ${getRecentBallClass(badge)}`}
                     >
                       {badge === '0' ? '•' : badge}
                     </span>
@@ -221,34 +221,34 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
           {/* 3-Column Active Batters & Bowler strip */}
           <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-none bg-[#081020]/60 px-3 py-2">
-              <div className="flex items-center gap-1.5 font-bold text-white">
-                <span aria-hidden="true" className="h-2 w-2 rounded-none bg-emerald-400" />
+            <div className="rounded-doodle bg-paper px-3 py-2">
+              <div className="flex items-center gap-1.5 font-bold text-ink">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-leaf" />
                 <span className="truncate">{activeInn.striker || '—'}</span>
               </div>
-              <p className="mt-0.5 tabular-nums text-slate-400">
-                <strong className="text-slate-100">{strikerStats?.runs ?? 0}*</strong> (
+              <p className="mt-0.5 tabular-nums text-ink-soft">
+                <strong className="text-ink">{strikerStats?.runs ?? 0}*</strong> (
                 {strikerStats?.balls ?? 0}b) · {strikerStats?.fours ?? 0}x4 ·{' '}
                 {strikerStats?.sixes ?? 0}x6 · SR {strikerStats?.strikeRate ?? '0.00'}
               </p>
             </div>
 
-            <div className="rounded-none bg-[#081020]/60 px-3 py-2">
-              <div className="truncate font-bold text-slate-200">
+            <div className="rounded-doodle bg-paper px-3 py-2">
+              <div className="truncate font-bold text-ink">
                 {activeInn.nonStriker || '—'}
               </div>
-              <p className="mt-0.5 tabular-nums text-slate-400">
-                <strong className="text-slate-200">{nonStrikerStats?.runs ?? 0}</strong> (
+              <p className="mt-0.5 tabular-nums text-ink-soft">
+                <strong className="text-ink">{nonStrikerStats?.runs ?? 0}</strong> (
                 {nonStrikerStats?.balls ?? 0}b) · {nonStrikerStats?.fours ?? 0}x4 ·{' '}
                 {nonStrikerStats?.sixes ?? 0}x6 · SR {nonStrikerStats?.strikeRate ?? '0.00'}
               </p>
             </div>
 
-            <div className="rounded-none bg-[#081020]/60 px-3 py-2">
-              <div className="truncate font-bold text-sky-300">
+            <div className="rounded-doodle bg-paper px-3 py-2">
+              <div className="truncate font-bold text-sky-deep">
                 {activeInn.currentBowler || '—'}
               </div>
-              <p className="mt-0.5 tabular-nums text-slate-400">
+              <p className="mt-0.5 tabular-nums text-ink-soft">
                 {bowlerStats
                   ? `${bowlerStats.overs} - ${bowlerStats.maidens} - ${bowlerStats.runs} - ${bowlerStats.wickets} · Econ ${bowlerStats.economy}`
                   : 'Waiting for over...'}
@@ -258,16 +258,16 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
           {/* Latest ball golden highlight banner matching mockup */}
           {latestBall && (
-            <div className="rounded-none border border-amber-500/70 bg-amber-950/35 px-3.5 py-2.5 text-xs sm:text-sm">
-              <span className="font-extrabold tabular-nums text-amber-300">
+            <div className="rounded-doodle border-2 border-sun-deep bg-sun-soft px-3.5 py-2.5 text-xs sm:text-sm">
+              <span className="font-extrabold tabular-nums text-sun-deep">
                 {Math.max(0, latestBall.over - 1)}.{latestBall.ballInOver}
               </span>
-              <span className="mx-1.5 text-amber-400/70">·</span>
-              <span className="font-semibold text-amber-100">
+              <span className="mx-1.5 text-sun-deep">·</span>
+              <span className="font-semibold text-sun-deep">
                 {latestBall.bowler} to {latestBall.striker}
               </span>
-              <span className="mx-1.5 text-amber-400/70">·</span>
-              <span className="text-slate-100">
+              <span className="mx-1.5 text-sun-deep">·</span>
+              <span className="text-ink">
                 {latestBall.commentary ||
                   (latestBall.wicket
                     ? `WICKET! ${latestBall.wicket.playerOut} (${latestBall.wicket.kind})`
@@ -277,7 +277,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
           )}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-slate-400">Waiting for first delivery...</p>
+        <p className="mt-3 text-sm text-ink-soft">Waiting for first delivery...</p>
       )}
     </section>
   );

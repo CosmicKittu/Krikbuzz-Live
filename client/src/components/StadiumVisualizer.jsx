@@ -6,9 +6,47 @@ const VIEW_MODES = [
   { id: 'hawkeye', label: 'Hawkeye' },
 ];
 
+const INK = '#2a2b45';
+const CRAYONS = ['#ff8374', '#ffc93c', '#3fd6b4', '#86c8fb'];
+
+// Three rows of spectators following the curve of the stands.
+const CROWD = [0, 1, 2].flatMap((row) =>
+  Array.from({ length: 38 }, (_, i) => {
+    const x = 62 + i * 14 + (row % 2) * 6;
+    const t = (x - 320) / 286;
+    return {
+      id: `${row}-${i}`,
+      x,
+      y: 64 + row * 12 + t * t * 40 + ((i * 7 + row * 3) % 4),
+      color: CRAYONS[(i * 3 + row * 5 + (i % 5)) % CRAYONS.length],
+    };
+  })
+);
+
+const CONFETTI = Array.from({ length: 34 }, (_, i) => {
+  const x = 60 + ((i * 97) % 520);
+  const y = 14 + ((i * 41) % 120);
+  return {
+    id: i,
+    d: i % 3 === 0 ? `M${x} ${y}q4-6 8 0t8 0` : `M${x} ${y}l${(i % 5) - 2} 7`,
+    color: CRAYONS[i % CRAYONS.length],
+  };
+});
+
+const FIELDERS = [
+  { x: 320, y: 100, label: 'KEEPER', always: true },
+  { x: 320, y: 200, label: 'BOWLER', always: true },
+  { x: 168, y: 146, label: 'DEEP COVER', always: true },
+  { x: 446, y: 142, label: 'MID-WICKET', always: true },
+  { x: 474, y: 188, label: 'LONG ON', always: true },
+  { x: 232, y: 112, label: 'POINT', always: false },
+  { x: 420, y: 108, label: 'SQUARE LEG', always: false },
+  { x: 196, y: 192, label: 'LONG OFF', always: false },
+];
+
 /**
  * Deterministic trajectory coordinates derived from the latest live ball (seq, runs, wicket, extras)
- * so every delivery renders a vivid broadcast arc across the floodlit stadium.
+ * so every delivery is drawn as an arc across the doodle ground.
  */
 function getShotGeometry(ball) {
   if (!ball) {
@@ -17,7 +55,7 @@ function getShotGeometry(ball) {
       endY: 120,
       ctrlX: 380,
       ctrlY: 60,
-      color: '#38bdf8',
+      color: '#1b5f9e',
       label: 'LIVE FEED READY',
       showArc: false,
     };
@@ -34,7 +72,7 @@ function getShotGeometry(ball) {
       endY: 118 + (seed % 32),
       ctrlX: 320 + side * 30,
       ctrlY: 64,
-      color: '#f43f5e',
+      color: '#e8503f',
       label: `W · ${ball.wicket.kind.toUpperCase()}`,
       showArc: true,
     };
@@ -47,7 +85,7 @@ function getShotGeometry(ball) {
       endY: 66 + (seed % 28),
       ctrlX: 320 + side * 95,
       ctrlY: 10,
-      color: '#fbbf24',
+      color: '#ff9d1e',
       label: `6 · SIX! (${distance}m)`,
       showArc: true,
     };
@@ -59,7 +97,7 @@ function getShotGeometry(ball) {
       endY: 112 + (seed % 48),
       ctrlX: 320 + side * 90,
       ctrlY: 82,
-      color: '#38bdf8',
+      color: '#1f7fd1',
       label: '4 · FOUR!',
       showArc: true,
     };
@@ -71,7 +109,7 @@ function getShotGeometry(ball) {
       endY: 112,
       ctrlX: 320 + side * 20,
       ctrlY: 118,
-      color: '#f59e0b',
+      color: '#a86a00',
       label: `${extraType.toUpperCase()} +${ball.extras?.runs ?? 1}`,
       showArc: true,
     };
@@ -83,7 +121,7 @@ function getShotGeometry(ball) {
       endY: 122 + (seed % 38),
       ctrlX: 320 + side * 45,
       ctrlY: 96,
-      color: '#34d399',
+      color: '#0b8f79',
       label: `${runsBat} RUN${runsBat === 1 ? '' : 'S'}`,
       showArc: true,
     };
@@ -94,7 +132,7 @@ function getShotGeometry(ball) {
     endY: 138,
     ctrlX: 320 + side * 12,
     ctrlY: 130,
-    color: '#94a3b8',
+    color: '#6b6f8d',
     label: 'DOT BALL',
     showArc: true,
   };
@@ -103,235 +141,181 @@ function getShotGeometry(ball) {
 export default function StadiumVisualizer({ latestBall }) {
   const [viewMode, setViewMode] = useState('tactical');
   const shot = getShotGeometry(latestBall);
-  const labelX = Math.max(96, Math.min(544, shot.endX));
-  const labelY = Math.max(30, shot.endY - 16);
+  const labelX = Math.max(158, Math.min(482, shot.endX));
+  const labelY = Math.max(10, shot.endY - 27);
+
+  const shotPath = `M 320 132 Q ${shot.ctrlX} ${shot.ctrlY} ${shot.endX} ${shot.endY}`;
+  const isBoundary = !latestBall?.wicket && (latestBall?.runsBat ?? 0) >= 4;
 
   return (
-    <div className="relative overflow-hidden rounded-none border border-slate-700/70 bg-[#060c18]">
+    <div className="relative overflow-hidden rounded-doodle border-2 border-ink bg-sky-soft">
       <svg
-        viewBox="0 0 640 240"
-        className="block h-44 w-full sm:h-56"
+        viewBox="0 -22 640 262"
+        preserveAspectRatio="xMidYMid slice"
+        className="doodle block h-40 w-full overflow-hidden! sm:aspect-[640/262] sm:h-auto"
         role="img"
         aria-label={latestBall ? `Stadium view: ${shot.label}` : 'Live cricket stadium view'}
+        fill="none"
+        stroke={INK}
+        strokeWidth="2"
       >
-        <defs>
-          <radialGradient id="kb-night-sky" cx="50%" cy="15%" r="85%">
-            <stop offset="0%" stopColor="#1e3a6d" stopOpacity="0.85" />
-            <stop offset="55%" stopColor="#0b1528" stopOpacity="0.96" />
-            <stop offset="100%" stopColor="#050a14" />
-          </radialGradient>
-          <radialGradient id="kb-turf" cx="50%" cy="55%" r="58%">
-            <stop offset="0%" stopColor="#2e7d32" />
-            <stop offset="65%" stopColor="#1f5e27" />
-            <stop offset="100%" stopColor="#133d1b" />
-          </radialGradient>
-          <radialGradient id="kb-flood-l" cx="22%" cy="10%" r="35%">
-            <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="kb-flood-r" cx="78%" cy="10%" r="35%">
-            <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
-          </radialGradient>
-          <filter id="kb-arc-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+        {/* Sky, sun and clouds */}
+        <rect x="-400" y="-60" width="1440" height="360" fill="#dcefff" stroke="none" />
+        <g>
+          <circle cx="42" cy="18" r="15" fill="#ffc93c" />
+          <path d="M42-6v-6M42 48v-6M18 18h-6M72 18h-6M25 1l-4-4M59 1l4-4M25 35l-4 4M59 35l4 4" />
+        </g>
+        <g className="doodle-drift" fill="#fff">
+          <path d="M150 40q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
+          <path d="M486 34q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
+        </g>
 
-        {/* Stadium bowl & night sky */}
-        <rect width="640" height="240" fill="url(#kb-night-sky)" />
-        <rect width="640" height="240" fill="url(#kb-flood-l)" />
-        <rect width="640" height="240" fill="url(#kb-flood-r)" />
+        {/* Stands, drawn as two tiers with a crayon crowd */}
+        <g transform="translate(0 -20)">
+        <path d="M34 162Q28 92 60 82q260-62 520 0 32 10 26 80z" fill="#fff" />
+        <path d="M34 118Q320 30 606 118" />
+        {CROWD.map((c) => (
+          <circle key={c.id} cx={c.x} cy={c.y} r="3.4" fill={c.color} stroke="none" />
+        ))}
 
-        {/* Upper stands silhouette */}
-        <path
-          d="M 18 118 Q 320 26 622 118 L 622 162 Q 320 78 18 162 Z"
-          fill="#0d1729"
-          stroke="#263b5e"
-          strokeWidth="1"
-          opacity="0.95"
-        />
-        <path
-          d="M 38 128 Q 320 46 602 128"
-          fill="none"
-          stroke="#38bdf8"
-          strokeWidth="1"
-          strokeOpacity="0.28"
-        />
-
-        {/* Floodlight towers */}
-        {[95, 195, 445, 545].map((x) => (
-          <g key={x} opacity="0.9">
-            <line x1={x} y1="68" x2={x} y2="26" stroke="#334155" strokeWidth="2" />
-            <rect x={x - 10} y="20" width="20" height="8" rx="0" fill="#e0f2fe" />
+        {/* Floodlights with pennants */}
+        {[104, 536].map((x) => (
+          <g key={x}>
+            <path d={`M${x} 84V26`} strokeWidth="3" />
+            <path d={`M${x - 15} 10q15-3 30 0l-2 17q-13 2-26 0z`} fill="#fff3cd" />
+            <path d={`M${x - 7} 15h.1M${x + 7} 15h.1M${x - 7} 22h.1M${x + 7} 22h.1`} strokeWidth="4" />
+          </g>
+        ))}
+        {[214, 320, 426].map((x, i) => (
+          <g key={x}>
+            <path d={`M${x} ${i === 1 ? 54 : 60}v-28`} />
+            <path
+              d={`M${x} ${i === 1 ? 26 : 32}q9-4 19 1-3 5 0 10-10-4-19 0z`}
+              fill={i === 1 ? '#ffc93c' : '#ff8374'}
+            />
           </g>
         ))}
 
-        {/* Outer field oval */}
-        <ellipse
-          cx="320"
-          cy="152"
-          rx="258"
-          ry="84"
-          fill="url(#kb-turf)"
-          stroke="#4ade80"
-          strokeWidth="1.5"
-          strokeOpacity="0.35"
+        </g>
+
+        {/* Outfield, mowing marks, boundary rope and inner circle */}
+        <path
+          d="M62 152Q66 70 318 68q256 0 260 84-2 84-258 84-254-2-258-84z"
+          fill="#a5e6a0"
+          strokeWidth="2.5"
         />
-
-        {/* Subtle mowing stripes */}
-        {[-160, -96, -32, 32, 96, 160].map((offset) => (
-          <rect
-            key={offset}
-            x={320 + offset - 16}
-            y="72"
-            width="32"
-            height="160"
-            fill="#ffffff"
-            opacity="0.035"
-            clipPath="inset(0 round 50%)"
-          />
-        ))}
-
-        {/* Boundary rope */}
-        <ellipse
-          cx="320"
-          cy="152"
-          rx="236"
-          ry="74"
-          fill="none"
-          stroke="#e2e8f0"
-          strokeWidth="1.5"
-          strokeOpacity="0.65"
+        <path
+          d="M112 118q-20 30 4 66M168 98q-28 52 4 108M472 98q28 52-4 108M528 118q20 30-4 66"
+          stroke="#8bd687"
+          strokeWidth="8"
         />
-
-        {/* 30-yard inner circle */}
+        <ellipse cx="320" cy="152" rx="238" ry="74" stroke="#fff" strokeWidth="3" />
         <ellipse
           cx="320"
           cy="150"
           rx="118"
-          ry="40"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="1"
-          strokeDasharray="4 4"
-          strokeOpacity={viewMode === 'field' ? '0.8' : '0.45'}
+          ry="42"
+          stroke={viewMode === 'field' ? INK : '#fff'}
+          strokeWidth="2"
+          strokeDasharray="5 7"
         />
 
-        {/* Pitch strip */}
-        <polygon
-          points="311,118 329,118 335,176 305,176"
-          fill="#d6b483"
-          stroke="#f5deb3"
-          strokeWidth="0.8"
-          opacity="0.92"
-        />
-        <line x1="309" y1="126" x2="331" y2="126" stroke="#ffffff" strokeWidth="1" opacity="0.8" />
-        <line x1="306" y1="168" x2="334" y2="168" stroke="#ffffff" strokeWidth="1" opacity="0.8" />
+        {/* Pitch and stumps */}
+        <path d="M309 116q11-2 22 0l6 60q-17 3-34 0z" fill="#f4d9a6" />
+        <path d="M309 128h22M306 167h28" stroke="#fff" />
+        <path d="M315 124v-13M320 124v-13M325 124v-13" strokeWidth="2.5" />
+        <path d="M313 178v-13M320 178v-13M327 178v-13" strokeWidth="2.5" />
 
-        {/* Hawkeye pitch grid overlay when selected */}
         {viewMode === 'hawkeye' && (
-          <g stroke="#38bdf8" strokeWidth="0.7" opacity="0.55">
-            <line x1="320" y1="118" x2="320" y2="176" />
-            <line x1="308" y1="142" x2="332" y2="142" />
-            <line x1="307" y1="154" x2="333" y2="154" />
-            <circle cx="320" cy="148" r="3" fill="#38bdf8" />
+          <g stroke="#1b5f9e" strokeWidth="1.5">
+            <path d="M320 116v60M307 142h26M306 154h28" />
+            <circle cx="320" cy="148" r="3.5" fill="#86c8fb" />
           </g>
         )}
 
-        {/* Fielders & position labels */}
-        {[
-          { x: 320, y: 108, label: 'KEEPER', show: true },
-          { x: 320, y: 186, label: 'BOWLER', show: true },
-          { x: 178, y: 146, label: 'DEEP COVER', show: true },
-          { x: 430, y: 142, label: 'MID-WICKET', show: true },
-          { x: 468, y: 184, label: 'LONG ON', show: true },
-          { x: 225, y: 115, label: 'POINT', show: viewMode === 'field' },
-          { x: 410, y: 112, label: 'SQUARE LEG', show: viewMode === 'field' },
-          { x: 185, y: 184, label: 'LONG OFF', show: viewMode === 'field' },
-        ]
-          .filter((p) => p.show)
-          .map((p) => (
-            <g key={p.label}>
-              <circle cx={p.x} cy={p.y - 6} r="3.2" fill="#e0f2fe" stroke="#0f172a" strokeWidth="1" />
-              <text
-                x={p.x}
-                y={p.y + 6}
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="8.5"
-                fontWeight="700"
-                letterSpacing="0.6"
-                opacity="0.9"
-              >
-                {p.label}
-              </text>
+        {/* Fielders */}
+        {FIELDERS.filter((p) => p.always || viewMode === 'field').map((p) => (
+          <g key={p.label}>
+            <g transform={`translate(${p.x} ${p.y - 8})`} strokeWidth="1.8">
+              <path d="M-3 5l-2 7M3 5l2 7M-5-3l-5 4M5-3l5 4" />
+              <path d="M-5-5q5-2 10 0v10q-5 2-10 0z" fill={p.x === 320 ? '#ffc93c' : '#ff8374'} />
+              <circle cy="-10" r="4.5" fill="#f3a583" />
+              <path d="M-5-11q1-6 6-5 4 0 4 5l4 1" fill="#3fd6b4" />
             </g>
-          ))}
-
-        {/* Animated ball shot trajectory arc */}
-        {shot.showArc && (
-          <g>
-            <path
-              d={`M 320 132 Q ${shot.ctrlX} ${shot.ctrlY} ${shot.endX} ${shot.endY}`}
-              fill="none"
-              stroke={shot.color}
+            <text
+              className="hidden sm:block"
+              x={p.x}
+              y={p.y + 15}
+              textAnchor="middle"
+              fill={INK}
+              stroke="#c9f1c4"
               strokeWidth="3"
-              strokeLinecap="round"
-              filter="url(#kb-arc-glow)"
-            />
-            <circle
-              cx={shot.endX}
-              cy={shot.endY}
-              r="5"
-              fill="#ffffff"
+              paintOrder="stroke"
+              fontSize="9.5"
+              fontWeight="800"
+            >
+              {p.label}
+            </text>
+          </g>
+        ))}
+
+        {/* Shot: remounted per ball so the drawing animation replays */}
+        {shot.showArc && (
+          <g key={latestBall.seq}>
+            <path
+              className="shot-trail"
+              d={shotPath}
+              pathLength="1"
               stroke={shot.color}
-              strokeWidth="2.5"
-              filter="url(#kb-arc-glow)"
+              strokeWidth="4"
             />
+            <g className="shot-ball" style={{ offsetPath: `path("${shotPath}")` }}>
+              <circle r="7" fill="#ff8374" />
+              <path d="M-2-6q4 6 0 12" stroke="#fff" strokeWidth="1.5" />
+            </g>
+            {isBoundary && (
+              <g className="shot-confetti" strokeWidth="4">
+                {CONFETTI.map((c) => (
+                  <path key={c.id} d={c.d} stroke={c.color} />
+                ))}
+              </g>
+            )}
             <g transform={`translate(${labelX}, ${labelY})`}>
-              <rect
-                x="-58"
-                y="-12"
-                width="116"
-                height="21"
-                rx="0"
-                fill="#0b1528"
-                fillOpacity="0.92"
-                stroke={shot.color}
-                strokeWidth="1.2"
-              />
-              <text
-                x="0"
-                y="2"
-                textAnchor="middle"
-                fill="#f8fafc"
-                fontSize="9.5"
-                fontWeight="800"
-              >
-                {shot.label}
-              </text>
+              <g className="shot-label">
+                <path
+                  d="M-72-17q72-4 144 0 4 14-1 29-71 4-142 0-5-14-1-29z"
+                  fill="#fff"
+                  stroke={shot.color}
+                  strokeWidth="2.5"
+                />
+                <text
+                  y="3"
+                  textAnchor="middle"
+                  fill={INK}
+                  stroke="none"
+                  fontSize="14"
+                  fontWeight="900"
+                >
+                  {shot.label}
+                </text>
+              </g>
             </g>
           </g>
         )}
       </svg>
 
       {/* Bottom-left view mode toggles matching mockup */}
-      <div className="pointer-events-auto absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 border-t-2 border-ink bg-card p-2 sm:absolute sm:bottom-2.5 sm:left-2.5 sm:border-0 sm:bg-transparent sm:p-0">
         {VIEW_MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => setViewMode(m.id)}
             aria-pressed={viewMode === m.id}
-            className={`rounded-none border px-2 py-1 text-[10px] font-semibold backdrop-blur transition ${
+            className={`rounded-doodle border-2 px-2 py-1 text-[11px] font-semibold transition ${
               viewMode === m.id
-                ? 'border-sky-400/70 bg-sky-500/25 text-white'
-                : 'border-slate-700/80 bg-[#070d19]/75 text-slate-300 hover:border-slate-500 hover:text-white'
+                ? 'border-ink bg-sun text-ink'
+                : 'border-ink bg-card text-ink hover:bg-sun-soft'
             }`}
           >
             {m.label}

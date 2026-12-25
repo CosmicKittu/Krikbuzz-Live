@@ -240,7 +240,9 @@ Questions and chat are untrusted text. Pass them as delimited data, never as ins
 ## 12. UI (M7)
 
 - Design for a 360 px wide phone first. The score stays visible while scrolling.
-- Flat Midnight Navy surfaces with sharp square boundaries (no CSS gradients or neon glows) and an interactive SVG stadium visualizer on the live broadcast view. **[decision]**
+- Light doodle theme: white cards on pale-sky paper, ink outlines with wobbly corners, flat crayon fills (no gradients, glows or dark navy surfaces), and an interactive SVG stadium on the live view. Colour tokens live in `client/src/index.css`; use `*-deep` shades for text and `*-soft` for panels. **[decision]**
+- Illustrations are inline SVG in `client/src/components/Doodles.jsx`. They are decorative (`aria-hidden`), so always pair them with text. Animations are CSS only and must rest in a sensible final state for `prefers-reduced-motion`. **[decision]**
+- Fonts are self-hosted through Fontsource (Londrina Solid for headings, Nunito for text), so the client makes no third-party requests. **[decision]**
 - Every data view has loading, empty and error states, and errors offer a retry.
 - Use semantic HTML, real buttons, labelled inputs, visible focus and WCAG AA contrast.
 - Announce wickets and over ends through an `aria-live="polite"` region, not every ball.

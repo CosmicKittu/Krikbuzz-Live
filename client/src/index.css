@@ -1,40 +1,240 @@
 @import "tailwindcss";
+@import "@fontsource-variable/nunito/index.css";
+@import "@fontsource/londrina-solid/400.css";
+@import "@fontsource/londrina-solid/900.css";
+
+/*
+ * Doodle theme: daylight paper, ink outlines, flat crayon fills.
+ * `*-soft` are tints for panels, `*-deep` are the AA-contrast text shades.
+ */
+@theme {
+  --font-sans: "Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Londrina Solid", "Nunito Variable", system-ui, sans-serif;
+
+  --color-paper: #f3f9fd;
+  --color-card: #ffffff;
+  --color-ink: #2a2b45;
+  --color-ink-soft: #595c7c;
+  --color-line: #cddfec;
+
+  --color-sun: #ffc93c;
+  --color-sun-soft: #fff3cd;
+  --color-sun-deep: #855000;
+  --color-coral: #ff8374;
+  --color-coral-soft: #ffe5e0;
+  --color-coral-deep: #b5301f;
+  --color-leaf: #3fd6b4;
+  --color-leaf-soft: #d9f7ee;
+  --color-leaf-deep: #08695a;
+  --color-sky: #86c8fb;
+  --color-sky-soft: #dcefff;
+  --color-sky-deep: #1b5f9e;
+  --color-clay: #eab183;
+}
+
+@utility rounded-doodle {
+  border-radius: 13px 8px 15px 7px / 8px 14px 7px 13px;
+}
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    background-color: #070d18;
-    color: #f1f5f9;
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--color-paper) url("./assets/doodle-pattern.svg") 0 0 / 460px 460px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 3px solid var(--color-sky-deep);
     outline-offset: 2px;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+@layer components {
+  .kb-card,
+  .kb-card-glow {
+    background-color: var(--color-card);
+    border: 2.5px solid var(--color-ink);
+    border-radius: 26px 14px 30px 12px / 14px 28px 13px 26px;
+  }
+
+  .kb-btn {
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+    border: 2.5px solid var(--color-ink);
+    border-radius: 13px 8px 15px 7px / 8px 14px 7px 13px;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+
+  .kb-btn:hover:not(:disabled) {
+    background-color: #ffd96e;
+    transform: rotate(-1.5deg) scale(1.03);
+  }
+
+  .kb-btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
 }
 
-.kb-card {
-  background-color: #0e1726;
-  border: 1px solid #22324d;
+/* ---------- Doodle motion ---------- */
+
+.doodle {
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.kb-card-glow {
-  background-color: #0e1726;
-  border: 1px solid #2e4a73;
+.doodle-float {
+  animation: doodle-float 5s ease-in-out infinite;
+}
+
+.doodle-drift {
+  animation: doodle-drift 16s ease-in-out infinite alternate;
+}
+
+/* Icons give a small wiggle when their button, link or card heading is hovered. */
+:is(button, a, .doodle-hover):hover .doodle-wiggle {
+  animation: doodle-wiggle 420ms ease-in-out;
+}
+
+.doodle-bounce {
+  animation: doodle-bounce 700ms cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
+}
+
+.doodle-roll {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-roll 14s linear infinite;
+}
+
+/* Batter: `transform-origin` values are in the drawing's own coordinates. */
+.batter-swing {
+  transform-origin: 262px 190px;
+  animation: batter-swing 4.5s infinite;
+}
+
+.batter-ball {
+  animation: batter-ball 4.5s infinite;
+}
+
+.batter-swoosh {
+  stroke-dasharray: 1;
+  animation: batter-swoosh 4.5s infinite;
+}
+
+.batter-head {
+  transform-origin: 252px 160px;
+  animation: batter-head 4.5s ease-in-out infinite;
+}
+
+/* Stadium shot: remounted per ball (keyed by seq), so it draws once and then rests. */
+.shot-trail {
+  stroke-dasharray: 1;
+  animation: shot-trail 900ms ease-out both;
+}
+
+.shot-ball {
+  offset-distance: 100%;
+  offset-rotate: 0deg;
+  animation: shot-ball 900ms ease-out both;
+}
+
+.shot-label {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shot-label 350ms 700ms ease-out both;
+}
+
+.shot-confetti {
+  opacity: 0;
+  animation: shot-confetti 1800ms 500ms ease-out;
+}
+
+.feed-in {
+  animation: feed-in 380ms ease-out;
+}
+
+@keyframes doodle-float {
+  50% { transform: translateY(-9px) rotate(3deg); }
+}
+@keyframes doodle-drift {
+  to { transform: translateX(28px); }
+}
+@keyframes doodle-wiggle {
+  25% { transform: rotate(-12deg); }
+  60% { transform: rotate(9deg); }
+}
+@keyframes doodle-bounce {
+  to { transform: translateY(-26px); }
+}
+@keyframes doodle-roll {
+  from { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(170px) rotate(540deg); }
+  to { transform: translateX(0) rotate(0); }
+}
+@keyframes batter-swing {
+  0%, 52% { transform: rotate(0); animation-timing-function: ease-in-out; }
+  72% { transform: rotate(-58deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  80% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  90%, 100% { transform: rotate(0); }
+}
+@keyframes batter-ball {
+  0%, 62% { transform: translate(0, 0); opacity: 1; animation-timing-function: ease-in; }
+  63% { transform: translate(0, 0); opacity: 0; }
+  64% { transform: translate(110px, 170px); opacity: 0; }
+  65% { transform: translate(110px, 170px); opacity: 1; animation-timing-function: linear; }
+  79% { transform: translate(-14px, 40px); opacity: 1; animation-timing-function: ease-out; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes batter-swoosh {
+  0%, 60% { stroke-dashoffset: 0; opacity: 1; }
+  68%, 76% { stroke-dashoffset: 1; opacity: 0; }
+  77% { stroke-dashoffset: 1; opacity: 1; }
+  88%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes batter-head {
+  0%, 55%, 100% { transform: rotate(0); }
+  75% { transform: rotate(5deg); }
+}
+@keyframes shot-trail {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes shot-ball {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes shot-label {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes shot-confetti {
+  0% { opacity: 1; transform: translateY(-50px); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(80px); }
+}
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -8,7 +8,7 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules). See [`krikbuzz_
 
 - `shared/` (`@krikbuzz/shared`): Pure scoring (`scoring.js`) and prediction bucket logic (`buckets.js`) shared by server and client.
 - `server/` (`@krikbuzz/server`): Express API, Mongoose models + indexes (`src/models/`), plain WebSocket hub (`/ws`) with buffering-first replay, seeded match simulator (`src/simulator/`), and NVIDIA Nemotron / OpenAI-compatible LLM gateway (`src/ai/llm.js`).
-- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first Midnight Navy SPA.
+- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first SPA with a light, hand-drawn doodle theme.
 
 ### Key Engineering Guarantees
 

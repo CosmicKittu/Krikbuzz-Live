@@ -7,13 +7,14 @@ import ScorecardPanel from '../components/ScorecardPanel.jsx';
 import PredictionsPanel, { InlinePredictionCard } from '../components/PredictionsPanel.jsx';
 import ChatPanel from '../components/ChatPanel.jsx';
 import AskPanel from '../components/AskPanel.jsx';
+import { Doodle, DoodleNote } from '../components/Doodles.jsx';
 
 const BOTTOM_TABS = [
-  { id: 'live', label: 'Live', icon: '●' },
-  { id: 'scorecard', label: 'Scorecard', icon: '▤' },
-  { id: 'predictions', label: 'Predictions', icon: '★' },
-  { id: 'chat', label: 'Chat', icon: '💬' },
-  { id: 'ask', label: 'Ask AI', icon: '✦' },
+  { id: 'live', label: 'Live', icon: 'ball' },
+  { id: 'scorecard', label: 'Scorecard', icon: 'card' },
+  { id: 'predictions', label: 'Predictions', icon: 'trophy' },
+  { id: 'chat', label: 'Chat', icon: 'chat' },
+  { id: 'ask', label: 'Ask AI', icon: 'spark' },
 ];
 
 export default function MatchPage() {
@@ -49,11 +50,13 @@ export default function MatchPage() {
 
   if (loading) {
     return (
-      <div className="kb-card rounded-none p-10 text-center">
-        <p className="text-sm font-bold text-white">Connecting to live match {id}...</p>
-        <p className="mt-1 text-xs text-slate-400">
-          Hydrating scorecard, ball-by-ball feed, leaderboard, and fan chat.
-        </p>
+      <div className="kb-card p-10 text-center">
+        <DoodleNote loading>
+          <p className="font-display text-2xl">Connecting to live match {id}...</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Fetching the scorecard, ball-by-ball feed, leaderboard and fan chat.
+          </p>
+        </DoodleNote>
       </div>
     );
   }
@@ -62,21 +65,21 @@ export default function MatchPage() {
     return (
       <div
         role="alert"
-        className="kb-card space-y-3 rounded-none border-rose-500/40 p-6 text-center"
+        className="kb-card space-y-3 border-coral-deep p-6 text-center"
       >
-        <h1 className="text-lg font-bold text-white">Could not load match</h1>
-        <p className="text-sm text-rose-200">{error}</p>
+        <h1 className="text-lg font-bold text-ink">Could not load match</h1>
+        <p className="text-sm text-coral-deep">{error}</p>
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
             onClick={reload}
-            className="rounded-none bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+            className="kb-btn px-4 py-2 text-xs font-bold"
           >
             Retry
           </button>
           <Link
             to="/"
-            className="rounded-none border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="rounded-doodle border-2 border-ink px-4 py-2 text-xs font-semibold text-ink hover:bg-paper"
           >
             Back to Matches
           </Link>
@@ -129,7 +132,7 @@ export default function MatchPage() {
           </div>
 
           {/* Desktop Ask Krikbuzz AI persistent right sidebar (matching Screen 2) */}
-          <aside className="hidden lg:sticky lg:top-[68px] lg:col-span-4 lg:block">
+          <aside className="hidden lg:sticky lg:top-[74px] lg:col-span-4 lg:block">
             <AskPanel matchId={id} scorecard={scorecard} />
           </aside>
         </div>
@@ -152,7 +155,7 @@ export default function MatchPage() {
           <div className="lg:col-span-8">
             <ScorecardPanel scorecard={scorecard} />
           </div>
-          <aside className="hidden lg:sticky lg:top-[116px] lg:col-span-4 lg:block">
+          <aside className="hidden lg:sticky lg:top-[104px] lg:col-span-4 lg:block">
             <AskPanel matchId={id} scorecard={scorecard} />
           </aside>
         </div>
@@ -164,7 +167,7 @@ export default function MatchPage() {
           <div className="lg:col-span-8">
             <ChatPanel matchId={id} messages={chatMessages} />
           </div>
-          <aside className="hidden lg:sticky lg:top-[116px] lg:col-span-4 lg:block">
+          <aside className="hidden lg:sticky lg:top-[104px] lg:col-span-4 lg:block">
             <AskPanel matchId={id} scorecard={scorecard} />
           </aside>
         </div>
@@ -182,9 +185,9 @@ export default function MatchPage() {
         <button
           type="button"
           onClick={() => setMobileAskOpen(true)}
-          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-none border border-emerald-300 bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 lg:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-doodle border-2 border-leaf-deep bg-leaf px-4 py-2.5 text-xs font-extrabold text-ink hover:bg-leaf lg:hidden"
         >
-          <span aria-hidden="true">✦</span>
+          <Doodle name="spark" />
           Ask AI
         </button>
       )}
@@ -192,7 +195,7 @@ export default function MatchPage() {
       {/* Mobile Ask AI Drawer Sheet */}
       {mobileAskOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-slate-950/80 p-2 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 flex items-end bg-ink/40 p-2 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Ask Krikbuzz AI"
@@ -210,7 +213,7 @@ export default function MatchPage() {
       {/* Fixed Mobile Bottom Navigation Bar (matching Screen 3) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-800/90 bg-[#081020]/95 backdrop-blur-md lg:hidden"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t-[2.5px] border-ink bg-card lg:hidden"
       >
         <div className="grid grid-cols-5 px-1 py-1.5">
           {BOTTOM_TABS.map((tab) => {
@@ -221,20 +224,12 @@ export default function MatchPage() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => selectTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-none py-1 text-[10px] font-bold transition ${
-                  active ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-doodle py-1 text-[11px] font-bold transition ${
+                  active ? 'text-sky-deep' : 'text-ink-soft hover:text-ink'
                 }`}
               >
-                <span aria-hidden="true" className="text-sm leading-none">
-                  {tab.icon}
-                </span>
+                <Doodle name={tab.icon} className={active ? 'h-7 w-7' : 'h-6 w-6'} />
                 <span>{tab.label}</span>
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="h-1 w-1 rounded-none bg-emerald-400"
-                  />
-                )}
               </button>
             );
           })}
