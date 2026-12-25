@@ -1,14 +1,20 @@
 # Krikbuzz Live
 
-A mobile-first, real-time cricket match centre featuring a live scoreboard, ball-by-ball feed, over predictions, leaderboard, moderated fan chat, and grounded AI match Q&A.
+A mobile-first, real-time cricket match centre featuring a live scoreboard, ball-by-ball feed, over predictions, cycle leaderboard, moderated fan chat, and grounded AI match Q&A.
 
 ## Architecture
 
-This repository uses npm workspaces (`Node.js 20+`, ES modules):
+This repository uses npm workspaces (`Node.js 20+`, ES modules). See [`krikbuzz_live_architecture.md`](./krikbuzz_live_architecture.md) and [`agent.md`](./agent.md) for the full design and API contract.
 
 - `shared/` (`@krikbuzz/shared`): Pure scoring (`scoring.js`) and prediction bucket logic (`buckets.js`) shared by server and client.
-- `server/` (`@krikbuzz/server`): Express API, Mongoose models, plain WebSocket hub (`/ws`), simulator engine/runner, and LLM gateway (`src/ai/llm.js`).
-- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first SPA.
+- `server/` (`@krikbuzz/server`): Express API, Mongoose models + indexes (`src/models/`), plain WebSocket hub (`/ws`) with buffering-first replay, seeded match simulator (`src/simulator/`), and NVIDIA Nemotron / OpenAI-compatible LLM gateway (`src/ai/llm.js`).
+- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first Midnight Navy SPA.
+
+### Key Engineering Guarantees
+
+- **Zero-drop live delivery & reconnect replay:** Clients connect to `/ws?matchId=<id>&since=<seq>`. The hub buffers live frames while replaying `seq > since` from MongoDB, deduplicates during flush, and switches to live mode. Messages are serialised once per broadcast.
+- **Single source of truth for scoring:** Every total, strike rotation, extra, run rate, and scorecard row is computed strictly through `shared/scoring.js`.
+- **Hallucination-free AI:** Commentary checks numbers and player names against the ball payload; Ask the Match maps questions to a fixed Zod-validated query allowlist executed against stored current-cycle balls and verifies every number before responding.
 
 ## Setup
 
@@ -18,7 +24,7 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules):
    npm install
    ```
 
-2. Create your environment file from the template:
+2. Create your environment file from the template (never commit `.env`):
 
    ```bash
    cp .env.example .env
@@ -36,14 +42,16 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules):
    npm run dev
    ```
 
+   The server boots on `http://localhost:4000` (auto-starting the `demo` match simulator) and the Vite client on `http://localhost:5173`.
+
 ## Scripts
 
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Run server (`:4000`) and Vite client (`:5173`) together |
-| `npm run seed` | Upsert the admin user and `demo` match |
-| `npm test` | Run unit and contract tests (Vitest + Supertest + `mongodb-memory-server`) |
-| `npm run test:load` | Connect 50 WebSocket clients against `BASE_URL` |
+| `npm run seed` | Upsert the admin user and `demo` match (idempotent) |
+| `npm test` | Run unit, model, AI, API contract, and 50-client realtime tests |
+| `npm run test:load` | Run 50-client WebSocket fan-out latency test against `BASE_URL` |
 | `npm run lint` | Run ESLint across all workspaces |
 | `npm run build` | Build the production React client |
 
@@ -56,7 +64,9 @@ All environment variables are listed in [`.env.example`](./.env.example) and val
 - `JWT_SECRET` (min 16 characters; required in production)
 - `CLIENT_ORIGIN` (default `http://localhost:5173`)
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD` (used by `npm run seed`)
-- `LLM_API_KEY` / `LLM_MODEL` (optional; server runs with template/keyword fallbacks when unset)
+- `LLM_API_KEY` (optional; server runs with deterministic templates/keyword routing when unset)
+- `LLM_MODEL` (default `nvidia/nemotron-3.5-lightning-30b-a3b`)
+- `LLM_BASE_URL` (default `https://integrate.api.nvidia.com/v1`)
 - `BALL_INTERVAL_MS` (default `2500`, must remain under `3000`)
 - `DEMO_OVERS` (default `20`)
 - `REDIS_URL` (optional, for multi-instance scale-out)
@@ -64,4 +74,4 @@ All environment variables are listed in [`.env.example`](./.env.example) and val
 ## Seeded Test Account
 
 - **Admin:** `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (defaults to `admin@krikbuzz.live` / `changeme123` locally).
-- **Fan:** Register via `POST /api/auth/signup`.
+- **Fan:** Sign up via the UI or `POST /api/auth/signup`.

@@ -193,4 +193,49 @@ describe('Realtime WebSocket hub & reconnect replay', () => {
 
     ws.close();
   });
+
+  it('fans out every ball to 50 concurrent WebSocket clients in order within 1 second', async () => {
+    const clientCount = 50;
+    const sockets = await Promise.all(
+      Array.from({ length: clientCount }, () =>
+        openSocket(`ws://127.0.0.1:${port}/ws?matchId=demo`)
+      )
+    );
+
+    const receivedByClient = sockets.map(() => []);
+    const timestampsBySeq = new Map();
+
+    sockets.forEach((ws, idx) => {
+      ws.on('message', (data) => {
+        const msg = JSON.parse(data.toString());
+        if (msg.type !== 'ball') return;
+        receivedByClient[idx].push(msg.seq);
+        const arr = timestampsBySeq.get(msg.seq) ?? [];
+        arr.push(Date.now());
+        timestampsBySeq.set(msg.seq, arr);
+      });
+    });
+
+    const t0 = Date.now();
+    await simulator.tickOnce('demo');
+    await simulator.tickOnce('demo');
+    await simulator.tickOnce('demo');
+
+    await Promise.all(receivedByClient.map((arr) => waitForCount(arr, 3, 2000)));
+    const elapsed = Date.now() - t0;
+
+    expect(elapsed).toBeLessThan(1000);
+    for (const seqs of receivedByClient) {
+      expect(seqs).toEqual([1, 2, 3]);
+    }
+    for (const seq of [1, 2, 3]) {
+      const times = timestampsBySeq.get(seq);
+      expect(times).toHaveLength(clientCount);
+      expect(Math.max(...times) - Math.min(...times)).toBeLessThan(1000);
+    }
+
+    for (const ws of sockets) {
+      ws.close();
+    }
+  });
 });
