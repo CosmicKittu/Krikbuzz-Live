@@ -1,16 +1,30 @@
 import http from 'node:http';
 import mongoose from 'mongoose';
-import { app } from './app.js';
+import { createApp } from './app.js';
 import { config } from './config.js';
 import { ensureIndexes } from './models/index.js';
+import { createBus } from './realtime/bus.js';
 import { attachHub } from './realtime/hub.js';
+import { createSimulatorRunner } from './simulator/runner.js';
+import { seedDatabase } from '../scripts/seed.js';
 
 async function start() {
   await mongoose.connect(config.mongodbUri);
   await ensureIndexes();
+  await seedDatabase();
 
+  const bus = createBus();
+  let hub = null;
+  const simulator = createSimulatorRunner({
+    bus,
+    getClientCount: (matchId) => hub?.getClientCount(matchId) ?? 0,
+  });
+
+  const app = createApp({ bus, simulator });
   const server = http.createServer(app);
-  const hub = attachHub(server);
+  hub = attachHub(server, { bus });
+
+  await simulator.start('demo');
 
   server.listen(config.port, () => {
     console.log(`Krikbuzz Live API listening on http://localhost:${config.port}`);
@@ -18,7 +32,9 @@ async function start() {
 
   async function shutdown(signal) {
     console.log(`Received ${signal}, shutting down...`);
+    simulator.stopAll();
     hub.close();
+    await bus.close();
     await new Promise((resolve) => server.close(resolve));
     await mongoose.disconnect();
     process.exit(0);
