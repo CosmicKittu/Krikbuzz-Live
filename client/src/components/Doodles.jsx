@@ -3,8 +3,8 @@
  * carry is also present as text next to them.
  */
 
-const INK = '#2a2b45';
-const CREAM = '#fffaf0';
+const INK = 'var(--color-ink)';
+const CREAM = 'var(--doodle-white)';
 const SKIN = '#f3a583';
 
 const ICONS = {
@@ -24,7 +24,7 @@ const ICONS = {
   ),
   card: (
     <>
-      <path d="M9 7q15-3 30 0 2 17 0 35-15 2-30 0-2-18 0-35z" fill="#fffaf0" />
+      <path d="M9 7q15-3 30 0 2 17 0 35-15 2-30 0-2-18 0-35z" fill="var(--doodle-white)" />
       <path d="M10 8q14-3 28 0l1 8q-15-2-30 0z" fill="#86c8fb" />
       <path d="M15 24h8M15 31h8M15 37h5M31 24h3M31 31h3M31 37h3" />
     </>
@@ -51,9 +51,9 @@ const ICONS = {
   ),
   target: (
     <>
-      <circle cx="24" cy="24" r="19" fill="#fffaf0" />
+      <circle cx="24" cy="24" r="19" fill="var(--doodle-white)" />
       <circle cx="24" cy="24" r="12" fill="#3fd6b4" />
-      <circle cx="24" cy="24" r="4.5" fill="#fffaf0" />
+      <circle cx="24" cy="24" r="4.5" fill="var(--doodle-white)" />
       <path d="M26 22L42 6M36 5l1 6 6 1" />
     </>
   ),
@@ -69,6 +69,30 @@ const ICONS = {
       <path d="M4 28q7-2 13 0v15H4zM31 24q7-1 13 0v19H31z" fill="#86c8fb" />
       <path d="M24 3l2 4 5 1-4 3 1 4-4-2-4 2 1-4-4-3 5-1z" fill="#ff8374" />
       <path d="M22 26l2-2v10" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="24" cy="24" r="10" fill="#ffc93c" />
+      <path d="M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4" />
+    </>
+  ),
+  moon: (
+    <>
+      <path d="M28 5Q8 8 8 26q3 18 21 17 10-2 13-11-13 4-19-5-5-12 5-22z" fill="#ffc93c" />
+      <path d="M36 8v8M32 12h8M41 21h.1" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="24" cy="24" r="19" fill="#86c8fb" />
+      <path d="M12 14q8-6 13 0 0 7-8 8-6-1-5-8zM27 27q9-3 11 2-2 8-9 9-5-4-2-11z" fill="#3fd6b4" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M12 28h7v13h-7zM22 17h7v24h-7zM32 23h7v18h-7z" fill="#86c8fb" />
+      <path d="M6 5v37q18-1 37 0" />
     </>
   ),
   lock: (
@@ -113,7 +137,7 @@ export function Cloud({ className = '' }) {
       viewBox="0 0 120 64"
       aria-hidden="true"
       className={`doodle ${className}`}
-      fill="#fff"
+      fill="var(--doodle-white)"
       stroke={INK}
       strokeWidth="2.5"
     >
@@ -186,15 +210,15 @@ export function BatterDoodle({ className = '' }) {
       {/* Sky blob and ground */}
       <path
         d="M54 270Q38 120 160 62q110-52 232-14 126 40 140 176 8 90-26 176H76q-18-60-22-130z"
-        fill="#bfe2ff"
+        fill="var(--doodle-blob)"
         stroke="none"
       />
-      <path d="M22 402q120-26 250-20 150-4 266 22 14 30-20 52-110 30-246 28-150 0-238-30-32-22-12-52z" fill="#a5e6a0" />
-      <path d="M150 428q120-12 262 0l18 26q-150 14-300 0z" fill="#f4d9a6" />
+      <path d="M22 402q120-26 250-20 150-4 266 22 14 30-20 52-110 30-246 28-150 0-238-30-32-22-12-52z" fill="var(--doodle-grass)" />
+      <path d="M150 428q120-12 262 0l18 26q-150 14-300 0z" fill="var(--doodle-pitch)" />
       <path d="M52 424l5-12 5 12M76 446l5-12 5 12M478 432l5-12 5 12M500 452l5-12 5 12" />
 
       {/* Stands and bunting behind the batter */}
-      <path d="M66 330q36-10 62-8l-2 68q-34 2-54 8-5-34-6-68z" fill="#fff" />
+      <path d="M66 330q36-10 62-8l-2 68q-34 2-54 8-5-34-6-68z" fill="var(--doodle-white)" />
       <path d="M68 350q30-7 60-7M70 372q28-7 57-7" />
       <path d="M84 341h.1M104 338h.1M118 354h.1M92 361h.1M108 380h.1M86 384h.1" strokeWidth="9" stroke="#ff8374" />
       <path d="M94 338h.1M116 335h.1M80 360h.1M106 357h.1M96 382h.1M120 377h.1" strokeWidth="9" stroke="#ffc93c" />
@@ -229,7 +253,7 @@ export function BatterDoodle({ className = '' }) {
         fontSize="40"
         fontWeight="900"
         fontFamily="Londrina Solid, sans-serif"
-        fill={INK}
+        fill="#2a2b45"
         stroke="none"
       >
         7
@@ -274,7 +298,7 @@ export function BatterDoodle({ className = '' }) {
       </g>
 
       {/* Dust and confetti */}
-      <path d="M392 452q8-16 20-10 4-16 18-8 14-6 14 8 14 0 12 12z" fill="#fff" />
+      <path d="M392 452q8-16 20-10 4-16 18-8 14-6 14 8 14 0 12 12z" fill="var(--doodle-white)" />
       <g strokeWidth="4">
         <path d="M92 150q8-12 16 0t16 0" stroke="#ff8374" />
         <path d="M458 156q7-10 14 0t14 0" stroke="#08a58a" />
@@ -297,7 +321,7 @@ export function GroundStrip() {
       stroke={INK}
       strokeWidth="2.8"
     >
-      <path d="M-20 66Q200 34 420 58t460-4 500 8v80H-20z" fill="#a5e6a0" />
+      <path d="M-20 66Q200 34 420 58t460-4 500 8v80H-20z" fill="var(--doodle-grass)" />
       <path d="M-20 98q340-24 700-6t700-6" stroke="#fff" strokeWidth="4" strokeDasharray="2 14" />
       <g fill="#ffc93c">
         <path d="M604 24q4-2 8 0v64h-8zM622 24q4-2 8 0v65h-8zM640 24q4-2 8 0v64h-8z" />

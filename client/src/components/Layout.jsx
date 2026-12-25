@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useTheme } from '../hooks/useTheme.js';
 import AuthModal from './AuthModal.jsx';
 import { Cloud, Doodle, GroundStrip } from './Doodles.jsx';
 
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
 
 export default function Layout({ children }) {
   const { user, isAuthenticated, logout, openAuthModal } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -130,6 +132,17 @@ export default function Layout({ children }) {
             >
               T20 LIVE · DEMO MATCH
             </Link>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Dark mode"
+              aria-pressed={isDark}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-doodle border-2 border-ink bg-paper hover:bg-sun-soft"
+            >
+              <Doodle name={isDark ? 'sun' : 'moon'} />
+            </button>
 
             {isAuthenticated ? (
               <div className="flex items-center gap-2">

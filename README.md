@@ -8,7 +8,7 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules). See [`krikbuzz_
 
 - `shared/` (`@krikbuzz/shared`): Pure scoring (`scoring.js`) and prediction bucket logic (`buckets.js`) shared by server and client.
 - `server/` (`@krikbuzz/server`): Express API, Mongoose models + indexes (`src/models/`), plain WebSocket hub (`/ws`) with buffering-first replay, seeded match simulator (`src/simulator/`), and NVIDIA Nemotron / OpenAI-compatible LLM gateway (`src/ai/llm.js`).
-- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first SPA with a light, hand-drawn doodle theme.
+- `client/` (`@krikbuzz/client`): React 19, Vite, React Router, and Tailwind CSS mobile-first SPA with a hand-drawn doodle theme (light, plus a chalkboard dark mode).
 
 ### Key Engineering Guarantees
 
@@ -44,6 +44,11 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules). See [`krikbuzz_
 
    The server boots on `http://localhost:4000` (auto-starting the `demo` match simulator) and the Vite client on `http://localhost:5173`.
 
+## Data sources
+
+- The `demo` match is simulated and always live.
+- Real fixtures and results on the home page come from [TheSportsDB](https://www.thesportsdb.com/) through `GET /api/real-matches`, cached for 10 minutes. The free key has no live scores. Scores that disagree with the result text are hidden.
+
 ## Scripts
 
 | Command | Description |
@@ -67,7 +72,8 @@ All environment variables are listed in [`.env.example`](./.env.example) and val
 - `LLM_API_KEY` (optional; server runs with deterministic templates/keyword routing when unset)
 - `LLM_MODEL` (default `nvidia/nemotron-3.5-lightning-30b-a3b`)
 - `LLM_BASE_URL` (default `https://integrate.api.nvidia.com/v1`)
-- `BALL_INTERVAL_MS` (default `2500`, must remain under `3000`)
+- `BALL_INTERVAL_MS` (default `2500`; up to `60000` for a calmer local demo, but keep it under `3000` when deployed because the brief requires a ball every 3 seconds)
+- `SPORTSDB_API_KEY` (default `123`, TheSportsDB's public free key; real fixtures and results on the home page)
 - `DEMO_OVERS` (default `20`)
 - `REDIS_URL` (optional, for multi-instance scale-out)
 

@@ -3,13 +3,13 @@ import { Doodle, DoodleNote } from './Doodles.jsx';
 
 function getOutcomePill(ball) {
   if (ball.wicket) {
-    return { label: 'WICKET', classes: 'bg-coral text-ink' };
+    return { label: 'WICKET', classes: 'bg-coral text-pen' };
   }
   if (ball.runsBat === 6) {
-    return { label: '6 RUNS', classes: 'bg-leaf text-ink' };
+    return { label: '6 RUNS', classes: 'bg-leaf text-pen' };
   }
   if (ball.runsBat === 4) {
-    return { label: '4 RUNS', classes: 'bg-sky text-ink' };
+    return { label: '4 RUNS', classes: 'bg-sky text-pen' };
   }
   if (ball.extras?.type && ball.extras.type !== 'none') {
     return {

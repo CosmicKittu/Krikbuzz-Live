@@ -45,6 +45,10 @@ export function login({ email, password }) {
   });
 }
 
+export function getRealMatches() {
+  return apiRequest('/api/real-matches');
+}
+
 export function getMatches() {
   return apiRequest('/api/matches');
 }

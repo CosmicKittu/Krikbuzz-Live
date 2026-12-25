@@ -6,7 +6,7 @@ const VIEW_MODES = [
   { id: 'hawkeye', label: 'Hawkeye' },
 ];
 
-const INK = '#2a2b45';
+const INK = 'var(--color-ink)';
 const CRAYONS = ['#ff8374', '#ffc93c', '#3fd6b4', '#86c8fb'];
 
 // Three rows of spectators following the curve of the stands.
@@ -55,7 +55,7 @@ function getShotGeometry(ball) {
       endY: 120,
       ctrlX: 380,
       ctrlY: 60,
-      color: '#1b5f9e',
+      color: 'var(--color-sky-deep)',
       label: 'LIVE FEED READY',
       showArc: false,
     };
@@ -72,7 +72,7 @@ function getShotGeometry(ball) {
       endY: 118 + (seed % 32),
       ctrlX: 320 + side * 30,
       ctrlY: 64,
-      color: '#e8503f',
+      color: 'var(--color-coral-deep)',
       label: `W · ${ball.wicket.kind.toUpperCase()}`,
       showArc: true,
     };
@@ -85,7 +85,7 @@ function getShotGeometry(ball) {
       endY: 66 + (seed % 28),
       ctrlX: 320 + side * 95,
       ctrlY: 10,
-      color: '#ff9d1e',
+      color: 'var(--color-sun-deep)',
       label: `6 · SIX! (${distance}m)`,
       showArc: true,
     };
@@ -97,7 +97,7 @@ function getShotGeometry(ball) {
       endY: 112 + (seed % 48),
       ctrlX: 320 + side * 90,
       ctrlY: 82,
-      color: '#1f7fd1',
+      color: 'var(--color-sky-deep)',
       label: '4 · FOUR!',
       showArc: true,
     };
@@ -109,7 +109,7 @@ function getShotGeometry(ball) {
       endY: 112,
       ctrlX: 320 + side * 20,
       ctrlY: 118,
-      color: '#a86a00',
+      color: 'var(--color-sun-deep)',
       label: `${extraType.toUpperCase()} +${ball.extras?.runs ?? 1}`,
       showArc: true,
     };
@@ -121,7 +121,7 @@ function getShotGeometry(ball) {
       endY: 122 + (seed % 38),
       ctrlX: 320 + side * 45,
       ctrlY: 96,
-      color: '#0b8f79',
+      color: 'var(--color-leaf-deep)',
       label: `${runsBat} RUN${runsBat === 1 ? '' : 'S'}`,
       showArc: true,
     };
@@ -132,7 +132,7 @@ function getShotGeometry(ball) {
     endY: 138,
     ctrlX: 320 + side * 12,
     ctrlY: 130,
-    color: '#6b6f8d',
+    color: 'var(--color-ink-soft)',
     label: 'DOT BALL',
     showArc: true,
   };
@@ -160,19 +160,30 @@ export default function StadiumVisualizer({ latestBall }) {
         strokeWidth="2"
       >
         {/* Sky, sun and clouds */}
-        <rect x="-400" y="-60" width="1440" height="360" fill="#dcefff" stroke="none" />
-        <g>
+        <rect x="-400" y="-60" width="1440" height="360" fill="var(--color-sky-soft)" stroke="none" />
+        <g className="dark:hidden">
           <circle cx="42" cy="18" r="15" fill="#ffc93c" />
           <path d="M42-6v-6M42 48v-6M18 18h-6M72 18h-6M25 1l-4-4M59 1l4-4M25 35l-4 4M59 35l4 4" />
         </g>
-        <g className="doodle-drift" fill="#fff">
+        {/* Night game: moon, stars and floodlight beams */}
+        <g className="hidden dark:block">
+          <path d="M50 2q-22 2-20 20 4 16 24 14-14-6-14-18 0-10 10-16z" fill="#ffe9a8" />
+          <path d="M250 2h.1M284 22h.1M372 6h.1M400 26h.1M88 44h.1M572 0h.1M600 34h.1" strokeWidth="4" />
+          <path
+            d="M90 0L200 190 380 150 118 0zM522 0L260 150 440 190 550 0z"
+            fill="#fff3cd"
+            opacity="0.07"
+            stroke="none"
+          />
+        </g>
+        <g className="doodle-drift" fill="var(--doodle-white)">
           <path d="M150 40q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
           <path d="M486 34q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
         </g>
 
         {/* Stands, drawn as two tiers with a crayon crowd */}
         <g transform="translate(0 -20)">
-        <path d="M34 162Q28 92 60 82q260-62 520 0 32 10 26 80z" fill="#fff" />
+        <path d="M34 162Q28 92 60 82q260-62 520 0 32 10 26 80z" fill="var(--doodle-white)" />
         <path d="M34 118Q320 30 606 118" />
         {CROWD.map((c) => (
           <circle key={c.id} cx={c.x} cy={c.y} r="3.4" fill={c.color} stroke="none" />
@@ -182,7 +193,7 @@ export default function StadiumVisualizer({ latestBall }) {
         {[104, 536].map((x) => (
           <g key={x}>
             <path d={`M${x} 84V26`} strokeWidth="3" />
-            <path d={`M${x - 15} 10q15-3 30 0l-2 17q-13 2-26 0z`} fill="#fff3cd" />
+            <path d={`M${x - 15} 10q15-3 30 0l-2 17q-13 2-26 0z`} fill="var(--doodle-lamp)" />
             <path d={`M${x - 7} 15h.1M${x + 7} 15h.1M${x - 7} 22h.1M${x + 7} 22h.1`} strokeWidth="4" />
           </g>
         ))}
@@ -201,12 +212,12 @@ export default function StadiumVisualizer({ latestBall }) {
         {/* Outfield, mowing marks, boundary rope and inner circle */}
         <path
           d="M62 152Q66 70 318 68q256 0 260 84-2 84-258 84-254-2-258-84z"
-          fill="#a5e6a0"
+          fill="var(--doodle-grass)"
           strokeWidth="2.5"
         />
         <path
           d="M112 118q-20 30 4 66M168 98q-28 52 4 108M472 98q28 52-4 108M528 118q20 30-4 66"
-          stroke="#8bd687"
+          stroke="var(--doodle-grass-line)"
           strokeWidth="8"
         />
         <ellipse cx="320" cy="152" rx="238" ry="74" stroke="#fff" strokeWidth="3" />
@@ -221,13 +232,13 @@ export default function StadiumVisualizer({ latestBall }) {
         />
 
         {/* Pitch and stumps */}
-        <path d="M309 116q11-2 22 0l6 60q-17 3-34 0z" fill="#f4d9a6" />
+        <path d="M309 116q11-2 22 0l6 60q-17 3-34 0z" fill="var(--doodle-pitch)" />
         <path d="M309 128h22M306 167h28" stroke="#fff" />
         <path d="M315 124v-13M320 124v-13M325 124v-13" strokeWidth="2.5" />
         <path d="M313 178v-13M320 178v-13M327 178v-13" strokeWidth="2.5" />
 
         {viewMode === 'hawkeye' && (
-          <g stroke="#1b5f9e" strokeWidth="1.5">
+          <g stroke="var(--color-sky-deep)" strokeWidth="1.5">
             <path d="M320 116v60M307 142h26M306 154h28" />
             <circle cx="320" cy="148" r="3.5" fill="#86c8fb" />
           </g>
@@ -248,7 +259,7 @@ export default function StadiumVisualizer({ latestBall }) {
               y={p.y + 15}
               textAnchor="middle"
               fill={INK}
-              stroke="#c9f1c4"
+              stroke="var(--doodle-grass)"
               strokeWidth="3"
               paintOrder="stroke"
               fontSize="9.5"
@@ -284,7 +295,7 @@ export default function StadiumVisualizer({ latestBall }) {
               <g className="shot-label">
                 <path
                   d="M-72-17q72-4 144 0 4 14-1 29-71 4-142 0-5-14-1-29z"
-                  fill="#fff"
+                  fill="var(--doodle-white)"
                   stroke={shot.color}
                   strokeWidth="2.5"
                 />
@@ -314,7 +325,7 @@ export default function StadiumVisualizer({ latestBall }) {
             aria-pressed={viewMode === m.id}
             className={`rounded-doodle border-2 px-2 py-1 text-[11px] font-semibold transition ${
               viewMode === m.id
-                ? 'border-ink bg-sun text-ink'
+                ? 'border-ink bg-sun text-pen'
                 : 'border-ink bg-card text-ink hover:bg-sun-soft'
             }`}
           >

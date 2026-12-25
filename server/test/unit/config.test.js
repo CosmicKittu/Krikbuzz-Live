@@ -10,8 +10,9 @@ describe('server/config', () => {
     expect(cfg.llmApiKey).toBe('');
   });
 
-  it('rejects BALL_INTERVAL_MS of 3000 or greater', () => {
-    expect(() => loadConfig({ BALL_INTERVAL_MS: '3000' })).toThrow(/BALL_INTERVAL_MS/);
+  it('allows a slower local BALL_INTERVAL_MS, up to one minute', () => {
+    expect(loadConfig({ BALL_INTERVAL_MS: '8000' }).ballIntervalMs).toBe(8000);
+    expect(() => loadConfig({ BALL_INTERVAL_MS: '60001' })).toThrow(/BALL_INTERVAL_MS/);
   });
 
   it('rejects default JWT secret in production', () => {

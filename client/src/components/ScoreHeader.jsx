@@ -4,8 +4,8 @@ import StadiumVisualizer from './StadiumVisualizer.jsx';
 function TeamCrest({ shortName, variant = 'primary' }) {
   const styles =
     variant === 'primary'
-      ? 'bg-sky border-sky-deep text-ink'
-      : 'bg-sun border-sun-deep text-ink';
+      ? 'bg-sky border-sky-deep text-pen'
+      : 'bg-sun border-sun-deep text-pen';
   return (
     <span
       aria-hidden="true"
@@ -17,9 +17,9 @@ function TeamCrest({ shortName, variant = 'primary' }) {
 }
 
 function getRecentBallClass(badge) {
-  if (badge === 'W') return 'bg-coral text-ink';
-  if (badge === '6') return 'bg-leaf text-ink';
-  if (badge === '4') return 'bg-sky text-ink';
+  if (badge === 'W') return 'bg-coral text-pen';
+  if (badge === '6') return 'bg-leaf text-pen';
+  if (badge === '4') return 'bg-sky text-pen';
   if (badge.includes('Wd') || badge.includes('Nb') || badge.includes('B') || badge.includes('Lb')) {
     return 'bg-sun-soft text-sun-deep';
   }
@@ -37,7 +37,7 @@ export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
   const opponent = activeInn.bowlingTeam?.shortName || (activeInnNum === 1 ? 'INN2' : 'INN1');
 
   return (
-    <div className="sticky top-[54px] z-20 -mx-3 -mt-4 mb-4 sm:top-[58px] border-b-2 border-ink bg-sun-soft px-3 py-2 sm:-mx-5 sm:px-5">
+    <div className="sticky top-[58px] z-20 -mx-3 -mt-4 mb-4 border-b-2 border-ink bg-sun-soft px-3 py-2 sm:-mx-5 sm:px-5">
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs tabular-nums">
         <span className="font-extrabold text-ink">
           {activeInn.battingTeam?.shortName} {activeInn.runs}/{activeInn.wickets}
@@ -97,10 +97,10 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
   const statusPill =
     connectionStatus === 'connected'
-      ? { label: 'LIVE', classes: 'bg-coral text-ink' }
+      ? { label: 'LIVE', classes: 'bg-coral text-pen' }
       : connectionStatus === 'reconnecting'
-        ? { label: 'RECONNECTING...', classes: 'bg-sun text-ink' }
-        : { label: 'CONNECTING...', classes: 'bg-sky text-ink' };
+        ? { label: 'RECONNECTING...', classes: 'bg-sun text-pen' }
+        : { label: 'CONNECTING...', classes: 'bg-sky text-pen' };
 
   return (
     <section

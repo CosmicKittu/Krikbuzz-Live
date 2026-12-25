@@ -22,8 +22,9 @@ const envSchema = z.object({
   LLM_API_KEY: z.string().optional().default(''),
   LLM_MODEL: z.string().min(1).default('nvidia/nemotron-3.5-lightning-30b-a3b'),
   LLM_BASE_URL: z.string().url().default('https://integrate.api.nvidia.com/v1'),
-  BALL_INTERVAL_MS: z.coerce.number().int().min(100).max(2999).default(2500),
+  BALL_INTERVAL_MS: z.coerce.number().int().min(100).max(60_000).default(2500),
   DEMO_OVERS: z.coerce.number().int().min(1).max(50).default(20),
+  SPORTSDB_API_KEY: z.string().min(1).default('123'),
   REDIS_URL: z.string().optional().default(''),
 });
 
@@ -52,6 +53,7 @@ export function loadConfig(env = process.env) {
     llmBaseUrl: data.LLM_BASE_URL.replace(/\/+$/, ''),
     ballIntervalMs: data.BALL_INTERVAL_MS,
     demoOvers: data.DEMO_OVERS,
+    sportsDbApiKey: data.SPORTSDB_API_KEY,
     redisUrl: data.REDIS_URL,
   });
 }

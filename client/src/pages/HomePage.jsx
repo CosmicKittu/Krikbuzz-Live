@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getHealth, getMatches, startSimulation } from '../lib/api.js';
+import RealMatches from '../components/RealMatches.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { BatterDoodle, Cloud, Doodle, DoodleNote } from '../components/Doodles.jsx';
 
@@ -60,7 +61,7 @@ export default function HomePage() {
           <span
             role="status"
             className={`inline-block rounded-doodle border-2 border-ink px-3 py-1 text-xs font-bold ${
-              state.loading ? 'bg-card' : state.apiOk ? 'bg-leaf' : 'bg-coral'
+              state.loading ? 'bg-card' : state.apiOk ? 'bg-leaf text-pen' : 'bg-coral text-pen'
             }`}
           >
             {state.loading ? 'Checking API...' : state.apiOk ? '● API Online' : '● API Offline'}
@@ -82,7 +83,7 @@ export default function HomePage() {
             </Link>
             <Link
               to="/match/demo?tab=predictions"
-              className="kb-btn inline-flex items-center gap-2 bg-card px-4 py-2.5 text-base font-bold"
+              className="kb-btn inline-flex items-center gap-2 bg-card text-ink px-4 py-2.5 text-base font-bold"
             >
               <Doodle name="trophy" />
               Predictions &amp; Leaderboard
@@ -152,7 +153,7 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-ink uppercase">
+                    <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-pen uppercase">
                       <span aria-hidden="true">●</span> {m.status}
                     </span>
                     <span className="text-xs tabular-nums text-ink-soft">
@@ -196,6 +197,8 @@ export default function HomePage() {
           </div>
         )}
       </div>
+
+      <RealMatches />
     </section>
   );
 }

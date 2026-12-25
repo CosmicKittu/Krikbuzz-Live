@@ -66,7 +66,7 @@ npm run lint
 npm run build
 ```
 
-Env vars, all listed in `.env.example`: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `LLM_API_KEY`, `LLM_MODEL` (default `nvidia/nemotron-3.5-lightning-30b-a3b`), `LLM_BASE_URL` (default `https://integrate.api.nvidia.com/v1`), `BALL_INTERVAL_MS` (default 2500), `DEMO_OVERS` (default 20), `REDIS_URL` (optional).
+Env vars, all listed in `.env.example`: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `LLM_API_KEY`, `LLM_MODEL` (default `nvidia/nemotron-3.5-lightning-30b-a3b`), `LLM_BASE_URL` (default `https://integrate.api.nvidia.com/v1`), `BALL_INTERVAL_MS` (default 2500), `DEMO_OVERS` (default 20), `SPORTSDB_API_KEY` (default `123`), `REDIS_URL` (optional).
 
 Never commit `.env` or any key. The server must start and work without `LLM_API_KEY`, using the fallbacks in section 10.
 
@@ -86,6 +86,7 @@ Never commit `.env` or any key. The server must start and work without `LLM_API_
 | `GET /api/matches/:id/chat` | none | Latest 50 messages **[decision]** |
 | `POST /api/matches/:id/chat` `{text}` | fan | 201; 422 if moderated, 429 if rate limited **[contract]** |
 | `POST /api/matches/:id/ask` `{question}` | fan | `{ answer }` **[contract]** |
+| `GET /api/real-matches` | none | `{ available, stale, updatedAt, matches }`: real fixtures and results, two days either side of today **[decision]** |
 | `POST /api/matches/:id/simulate` | admin | 401 without a token, 403 for a fan **[contract]** |
 
 Rules:
@@ -96,6 +97,8 @@ Rules:
 - `/balls` never silently truncates. If a cap is ever needed, the response must say so.
 - `/balls` also returns `oldestSeq`, the lowest `seq` still stored (null if there are none). If `since < oldestSeq - 1`, older balls were pruned and the client should reload the snapshot. **[decision]**
 - `simulate` works with an empty body, and returns 200 without starting a second simulator if one is already running. **[decision]**
+
+**Real matches [decision].** `services/realMatchesService.js` reads TheSportsDB (free key, 30 requests a minute, no live scores) and caches for 10 minutes. It is separate from the simulator and never touches the ball path. The provider sometimes swaps home and away scores, so scores are shown only when they agree with the result text. The free key is for development; an app-store release needs a paid plan.
 
 ### WebSocket `/ws?matchId=<id>&since=<seq>`
 
@@ -167,7 +170,7 @@ All scoring goes through `shared/scoring.js`. Do not recompute totals anywhere e
 
 Save before broadcasting: a fan must never see a ball that replay cannot return.
 
-The brief requires a ball at least every 3 seconds. This applies between overs, innings and cycles too, so there are no pauses. The default of 2500 ms leaves margin; do not raise it to 3000. Only one simulator may run per match (with Redis, use a lock that expires). On startup, rebuild state from stored balls and continue from `lastSeq`.
+The brief requires a ball at least every 3 seconds. This applies between overs, innings and cycles too, so there are no pauses. The default of 2500 ms leaves margin; do not raise the default or a deployed value to 3000. `BALL_INTERVAL_MS` accepts up to 60000 so a developer can watch the demo at a calmer pace locally. **[decision]** Only one simulator may run per match (with Redis, use a lock that expires). On startup, rebuild state from stored balls and continue from `lastSeq`.
 
 **Reconnect replay.** A naive "query, then subscribe" loses balls that arrive in between. On connect:
 
@@ -240,6 +243,7 @@ Questions and chat are untrusted text. Pass them as delimited data, never as ins
 ## 12. UI (M7)
 
 - Design for a 360 px wide phone first. The score stays visible while scrolling.
+- Two themes, light by default, switched in the header and stored in `localStorage` (`krikbuzz_theme`). Dark mode is a charcoal chalkboard, not navy. Both come from the same tokens; text on a solid crayon fill uses `text-pen`, which stays dark in both. **[decision]**
 - Light doodle theme: white cards on pale-sky paper, ink outlines with wobbly corners, flat crayon fills (no gradients, glows or dark navy surfaces), and an interactive SVG stadium on the live view. Colour tokens live in `client/src/index.css`; use `*-deep` shades for text and `*-soft` for panels. **[decision]**
 - Illustrations are inline SVG in `client/src/components/Doodles.jsx`. They are decorative (`aria-hidden`), so always pair them with text. Animations are CSS only and must rest in a sensible final state for `prefers-reduced-motion`. **[decision]**
 - Fonts are self-hosted through Fontsource (Londrina Solid for headings, Nunito for text), so the client makes no third-party requests. **[decision]**

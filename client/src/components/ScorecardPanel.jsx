@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import OverChart from './OverChart.jsx';
 import { Doodle, DoodleNote } from './Doodles.jsx';
 
 function InningsTable({ innings }) {
@@ -166,7 +167,7 @@ export default function ScorecardPanel({ scorecard }) {
               onClick={() => setSelectedInnings(num)}
               className={`rounded-doodle px-3 py-2 text-xs font-bold transition ${
                 active === num
-                  ? 'bg-leaf text-ink'
+                  ? 'bg-leaf text-pen'
                   : 'text-ink-soft hover:bg-paper hover:text-ink'
               }`}
             >
@@ -176,6 +177,7 @@ export default function ScorecardPanel({ scorecard }) {
         })}
       </div>
 
+      <OverChart key={active} innings={scorecard.innings?.[active]} />
       <InningsTable innings={scorecard.innings?.[active]} />
     </div>
   );

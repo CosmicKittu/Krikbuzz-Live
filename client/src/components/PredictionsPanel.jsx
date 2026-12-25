@@ -337,7 +337,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                 Live &amp; Upcoming Over Predictions
               </h2>
               <div className="flex items-center gap-2.5 text-xs font-bold">
-                <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink uppercase">
+                <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2 py-0.5 text-[11px] font-extrabold text-pen uppercase">
                   <span aria-hidden="true">●</span> {primaryWindow ? 'LIVE' : 'LOCKED'}
                 </span>
                 <span className="text-sun-deep">WIN +10 PTS (ADJ +3)</span>
@@ -379,7 +379,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                               aria-hidden="true"
                               className={`inline-flex h-4 w-4 items-center justify-center rounded-doodle border-2 text-[11px] ${
                                 picked
-                                  ? 'border-sky-deep bg-sky text-ink'
+                                  ? 'border-sky-deep bg-sky text-pen'
                                   : 'border-ink text-transparent'
                               }`}
                             >
@@ -504,11 +504,11 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                       const actualRuns = findActualOverRuns(p.innings, p.over);
                       const statusBadge =
                         p.points === 10
-                          ? { label: 'CORRECT', cls: 'bg-leaf text-ink' }
+                          ? { label: 'CORRECT', cls: 'bg-leaf text-pen' }
                           : p.points === 3
-                            ? { label: 'ADJACENT', cls: 'bg-sun text-ink' }
+                            ? { label: 'ADJACENT', cls: 'bg-sun text-pen' }
                             : p.points === 0
-                              ? { label: 'MISSED', cls: 'bg-coral text-ink' }
+                              ? { label: 'MISSED', cls: 'bg-coral text-pen' }
                               : { label: 'PENDING', cls: 'bg-paper text-ink' };
 
                       return (
@@ -572,11 +572,11 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                   const isYou = user?.id === entry.userId;
                   const rankMedal =
                     idx === 0
-                      ? 'bg-sun text-ink'
+                      ? 'bg-sun text-pen'
                       : idx === 1
                         ? 'bg-line text-ink'
                         : idx === 2
-                          ? 'bg-clay text-sun-deep'
+                          ? 'bg-clay text-pen'
                           : 'bg-paper text-ink-soft';
                   return (
                     <li

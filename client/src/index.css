@@ -3,6 +3,8 @@
 @import "@fontsource/londrina-solid/400.css";
 @import "@fontsource/londrina-solid/900.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Doodle theme: daylight paper, ink outlines, flat crayon fills.
  * `*-soft` are tints for panels, `*-deep` are the AA-contrast text shades.
@@ -13,6 +15,7 @@
 
   --color-paper: #f3f9fd;
   --color-card: #ffffff;
+  --color-pen: #2a2b45; /* text on solid crayon fills, same in both themes */
   --color-ink: #2a2b45;
   --color-ink-soft: #595c7c;
   --color-line: #cddfec;
@@ -39,10 +42,42 @@
 @layer base {
   :root {
     color-scheme: light;
+    --doodle-white: #fffdf8;
+    --doodle-blob: #bfe2ff;
+    --doodle-grass: #a5e6a0;
+    --doodle-grass-line: #8bd687;
+    --doodle-pitch: #f4d9a6;
+    --doodle-lamp: #fff3cd;
+    --doodle-pattern: url("./assets/doodle-pattern.svg");
+  }
+
+  /* Chalkboard: charcoal surfaces, chalk outlines, the same crayons. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #1b201f;
+    --color-card: #262d2b;
+    --color-ink: #f2efe6;
+    --color-ink-soft: #b4bdb8;
+    --color-line: #46514d;
+    --color-sun-soft: #40371f;
+    --color-sun-deep: #ffd569;
+    --color-coral-soft: #46302c;
+    --color-coral-deep: #ff9f92;
+    --color-leaf-soft: #22403a;
+    --color-leaf-deep: #6be3c8;
+    --color-sky-soft: #273b38;
+    --color-sky-deep: #9fd4fc;
+    --doodle-white: #55625d;
+    --doodle-blob: #34524c;
+    --doodle-grass: #3f7350;
+    --doodle-grass-line: #4b835d;
+    --doodle-pitch: #a5875a;
+    --doodle-lamp: #ffe9a8;
+    --doodle-pattern: url("./assets/doodle-pattern-dark.svg");
   }
 
   body {
-    background: var(--color-paper) url("./assets/doodle-pattern.svg") 0 0 / 460px 460px;
+    background: var(--color-paper) var(--doodle-pattern) 0 0 / 460px 460px;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -68,7 +103,7 @@
 
   .kb-btn {
     background-color: var(--color-sun);
-    color: var(--color-ink);
+    color: var(--color-pen);
     border: 2.5px solid var(--color-ink);
     border-radius: 13px 8px 15px 7px / 8px 14px 7px 13px;
     transition:

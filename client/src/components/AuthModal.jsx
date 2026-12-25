@@ -33,7 +33,7 @@ export default function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -63,7 +63,7 @@ export default function AuthModal() {
             }}
             className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
               mode === 'login'
-                ? 'bg-leaf text-ink'
+                ? 'bg-leaf text-pen'
                 : 'text-ink-soft hover:text-ink'
             }`}
           >
@@ -77,7 +77,7 @@ export default function AuthModal() {
             }}
             className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
               mode === 'signup'
-                ? 'bg-leaf text-ink'
+                ? 'bg-leaf text-pen'
                 : 'text-ink-soft hover:text-ink'
             }`}
           >

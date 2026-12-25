@@ -185,7 +185,7 @@ export default function MatchPage() {
         <button
           type="button"
           onClick={() => setMobileAskOpen(true)}
-          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-doodle border-2 border-leaf-deep bg-leaf px-4 py-2.5 text-xs font-extrabold text-ink hover:bg-leaf lg:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-doodle border-2 border-leaf-deep bg-leaf px-4 py-2.5 text-xs font-extrabold text-pen hover:bg-leaf lg:hidden"
         >
           <Doodle name="spark" />
           Ask AI
@@ -195,7 +195,7 @@ export default function MatchPage() {
       {/* Mobile Ask AI Drawer Sheet */}
       {mobileAskOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-ink/40 p-2 lg:hidden"
+          className="fixed inset-0 z-40 flex items-end bg-black/50 p-2 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Ask Krikbuzz AI"
