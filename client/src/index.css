@@ -93,6 +93,11 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-soft) transparent;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }

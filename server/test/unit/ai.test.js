@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { setLlmClientForTest } from '../../src/ai/llm.js';
 import { generateCommentary, templateCommentary } from '../../src/ai/commentary.js';
 import { moderateMessage } from '../../src/ai/moderation.js';
-import { askMatch } from '../../src/ai/ask.js';
+import { askMatch, keywordRouteQuestion } from '../../src/ai/ask.js';
 import { generateInningsSummary } from '../../src/ai/summary.js';
 import {
   verifyBallPlayerNames,
@@ -147,6 +147,27 @@ describe('AI layer (verification, commentary, moderation, ask, summary)', () => 
     });
     expect(unsupportedRes.answer).toMatch(/cannot answer/i);
 
+    expect(unsupportedRes.grounded).toBe(false);
+    expect(scoreRes.grounded).toBe(true);
+
+    // "Who is playing" names exactly the people in the live state
+    const inn = state.innings[1];
+    const checkPlaying = (res) => {
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain(inn.battingTeam.name);
+      expect(res.answer).toContain(`${inn.striker} (${inn.batters[inn.striker].runs} off`);
+      expect(res.answer).toContain(inn.nonStriker);
+      expect(res.answer).toContain(inn.currentBowler);
+    };
+    checkPlaying(await askMatch({ matchId: 'demo', question: 'who is playing rn' }));
+
+    const squads = await askMatch({ matchId: 'demo', question: 'show me the playing 11' });
+    for (const player of allPlayers) expect(squads.answer).toContain(player);
+
+    // Still answered when the LLM router wrongly gives up
+    setLlmClientForTest(async () => JSON.stringify({ query: 'unsupported', args: {} }));
+    checkPlaying(await askMatch({ matchId: 'demo', question: 'who is playing rn' }));
+
     // Fake LLM returns valid query route, then invents wrong number during phrasing -> template fallback!
     let stage = 0;
     setLlmClientForTest(async () => {
@@ -158,6 +179,22 @@ describe('AI layer (verification, commentary, moderation, ask, summary)', () => 
     const guardedRes = await askMatch({ matchId: 'demo', question: 'Score please?' });
     expect(guardedRes.answer).toContain(`${state.innings[1].runs}/${state.innings[1].wickets}`);
     expect(guardedRes.answer).not.toContain('999');
+  });
+
+  it('routes casual questions by keyword', () => {
+    const route = (q) => keywordRouteQuestion(q, allPlayers).query;
+    expect(route('whos batting')).toBe('now_playing');
+    expect(route('Who is on strike?')).toBe('now_playing');
+    expect(route('which teams are playing')).toBe('now_playing');
+    expect(route('team list')).toBe('squads');
+    expect(route('Who is the top wicket-taker?')).toBe('top_wicket_taker');
+    expect(route('Who is the top scorer?')).toBe('top_scorer');
+    expect(route('How is R. Sharma batting?')).toBe('player_batting');
+    expect(route("What is Sharma's batting strike rate?")).toBe('player_batting');
+    expect(route('Who was bowling over 5?')).toBe('over_summary');
+    expect(route('Who is playing better?')).toBe('unsupported');
+    expect(route('What happened in over 3?')).toBe('over_summary');
+    expect(route('Who will win the 2030 World Cup?')).toBe('unsupported');
   });
 
   it('builds innings summary with verified numbers and falls back on mismatch', async () => {

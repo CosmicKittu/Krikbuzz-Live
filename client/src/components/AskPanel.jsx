@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { askMatchQuestion } from '../lib/api.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { Doodle } from './Doodles.jsx';
 
 const SUGGESTED_QUESTIONS = [
+  'Who is playing right now?',
   'What is the current score?',
   'Who is the top scorer?',
   'Who is the top wicket-taker?',
@@ -17,6 +18,14 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState(null);
   const [history, setHistory] = useState([]);
+  const historyRef = useRef(null);
+
+  // Bring the newest question to the top of the scroll area.
+  useEffect(() => {
+    const list = historyRef.current;
+    const newest = list?.lastElementChild;
+    if (history.length > 0 && newest) list.scrollTop = newest.offsetTop - list.offsetTop;
+  }, [history]);
 
   const activeInnNum = scorecard?.currentInnings ?? 1;
   const activeInn = scorecard?.innings?.[activeInnNum] ?? scorecard?.innings?.[1];
@@ -45,6 +54,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
           id: `${Date.now()}-${Math.random()}`,
           question: trimmed,
           answer: res.answer,
+          grounded: res.grounded !== false,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -118,7 +128,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         </div>
 
         {/* Conversation history */}
-        <div className="max-h-72 space-y-3 overflow-y-auto pr-0.5">
+        <div ref={historyRef} className="max-h-72 space-y-3 overflow-y-auto pr-2">
           {history.length === 0 ? (
             <div className="border-t border-line pt-3 text-xs text-ink-soft">
               Every answer is computed deterministically from stored balls—numbers are verified
@@ -137,9 +147,11 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
                     <Doodle name="spark" className="h-5 w-5" />
                     <div className="min-w-0 flex-1">
                       <p>{item.answer}</p>
-                      <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-leaf-deep">
-                        <span aria-hidden="true">✓</span> Verified Data · Krikbuzz Match Engine
-                      </p>
+                      {item.grounded && (
+                        <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-leaf-deep">
+                          <span aria-hidden="true">✓</span> Verified Data · Krikbuzz Match Engine
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>

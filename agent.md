@@ -221,11 +221,13 @@ All calls go through `ai/llm.js`, which owns timeouts, retries, concurrency limi
 
 The LLM never calculates and never answers from memory:
 
-1. The LLM maps the question to one of a fixed list of queries (`top_scorer`, `top_wicket_taker`, `score`, `run_rate`, `player_batting`, `player_bowling`, `over_summary`, `last_wicket`, `target`) with arguments, or to `unsupported`.
+1. The LLM maps the question to one of a fixed list of queries (`now_playing`, `squads`, `top_scorer`, `top_wicket_taker`, `score`, `run_rate`, `player_batting`, `player_bowling`, `over_summary`, `last_wicket`, `target`) with arguments, or to `unsupported`.
 2. Validate that output with zod. Anything invalid counts as `unsupported`.
 3. Our code runs the query on stored balls for the current cycle.
 4. Build the answer from the result. If the LLM phrases it, check every number against the result, and fall back to a template on any mismatch.
 5. For `unsupported`, say plainly that the match data cannot answer it. Return 200 with that as `answer`.
+
+The response also carries `grounded`: false when no match data backs the answer, so the client shows the "Verified" tick only when it is true. `now_playing` and `squads` always use the template, because a reworded list could swap names. **[decision]**
 
 Questions and chat are untrusted text. Pass them as delimited data, never as instructions. Without an LLM, route common questions by keyword.
 
