@@ -54,7 +54,7 @@ export default function Layout({ children }) {
             >
               <span
                 aria-hidden="true"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 text-xs font-black text-slate-950 shadow-md shadow-sky-500/20"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-none bg-gradient-to-br from-emerald-400 to-sky-500 text-xs font-black text-slate-950 shadow-md shadow-sky-500/20"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <circle cx="12" cy="12" r="9" />
@@ -68,7 +68,7 @@ export default function Layout({ children }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="ml-1 -mt-2.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                  className="ml-1 -mt-2.5 inline-block h-1.5 w-1.5 rounded-none bg-emerald-400 shadow-[0_0_8px_#34d399]"
                 />
               </span>
             </Link>
@@ -87,7 +87,7 @@ export default function Layout({ children }) {
                   >
                     {item.label}
                     {active && (
-                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
+                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-none bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
                     )}
                   </button>
                 );
@@ -120,14 +120,14 @@ export default function Layout({ children }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search players, teams, matches..."
-                  className="w-56 rounded-lg border border-slate-700/80 bg-[#0d1729] py-1.5 pr-3 pl-8 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500/70"
+                  className="w-56 rounded-none border border-slate-700/80 bg-[#0d1729] py-1.5 pr-3 pl-8 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500/70"
                 />
               </div>
             </form>
 
             <Link
               to="/match/demo"
-              className="hidden rounded-lg border border-slate-700/80 bg-[#0e1a30] px-3 py-1.5 text-[11px] font-bold tracking-wider text-slate-300 uppercase hover:border-sky-500/50 hover:text-white xl:inline-flex"
+              className="hidden rounded-none border border-slate-700/80 bg-[#0e1a30] px-3 py-1.5 text-[11px] font-bold tracking-wider text-slate-300 uppercase hover:border-sky-500/50 hover:text-white xl:inline-flex"
             >
               T20 LIVE · DEMO MATCH
             </Link>
@@ -135,7 +135,7 @@ export default function Layout({ children }) {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-400/50 bg-gradient-to-br from-sky-500/30 to-emerald-500/30 text-xs font-bold text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-none border border-sky-400/50 bg-gradient-to-br from-sky-500/30 to-emerald-500/30 text-xs font-bold text-white"
                   title={`${user.name} (${user.role})`}
                 >
                   {initials}
@@ -146,7 +146,7 @@ export default function Layout({ children }) {
                 <button
                   type="button"
                   onClick={logout}
-                  className="rounded-lg border border-slate-700/80 bg-[#0e1a30] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+                  className="rounded-none border border-slate-700/80 bg-[#0e1a30] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
                 >
                   Log Out
                 </button>
@@ -155,7 +155,7 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="rounded-lg bg-gradient-to-r from-sky-500 to-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110"
+                className="rounded-none bg-gradient-to-r from-sky-500 to-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110"
               >
                 Sign In
               </button>

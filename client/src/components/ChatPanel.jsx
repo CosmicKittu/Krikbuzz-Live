@@ -30,19 +30,19 @@ export default function ChatPanel({ matchId, messages }) {
   }
 
   return (
-    <section className="kb-card flex flex-col overflow-hidden rounded-2xl">
+    <section className="kb-card flex flex-col overflow-hidden rounded-none">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/90 px-4 py-3">
         <h2 className="text-xs font-extrabold tracking-wider text-sky-300 uppercase">
           Fan Zone Live Chat
         </h2>
-        <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+        <span className="rounded-none border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
           AI Moderated · 5 msgs / 10s
         </span>
       </div>
 
       <div className="p-4">
         <div
-          className="max-h-[420px] min-h-[240px] space-y-2.5 overflow-y-auto rounded-xl border border-slate-800/90 bg-[#081020] p-3.5"
+          className="max-h-[420px] min-h-[240px] space-y-2.5 overflow-y-auto rounded-none border border-slate-800/90 bg-[#081020] p-3.5"
           aria-label="Chat messages"
         >
           {messages.length === 0 ? (
@@ -53,11 +53,11 @@ export default function ChatPanel({ matchId, messages }) {
             messages.map((m) => (
               <div
                 key={m.id}
-                className="flex items-start gap-2.5 rounded-lg bg-[#0e1a30]/75 px-3 py-2 text-xs leading-relaxed"
+                className="flex items-start gap-2.5 rounded-none bg-[#0e1a30]/75 px-3 py-2 text-xs leading-relaxed"
               >
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-sky-400/40 bg-sky-500/15 text-[10px] font-bold text-sky-300"
+                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none border border-sky-400/40 bg-sky-500/15 text-[10px] font-bold text-sky-300"
                 >
                   {(m.name || 'F').slice(0, 2).toUpperCase()}
                 </span>
@@ -73,7 +73,7 @@ export default function ChatPanel({ matchId, messages }) {
         {error && (
           <p
             role="alert"
-            className="mt-3 rounded-xl border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200"
+            className="mt-3 rounded-none border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200"
           >
             {error}
           </p>
@@ -92,12 +92,12 @@ export default function ChatPanel({ matchId, messages }) {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Share your reaction to the match..."
-                className="min-w-0 flex-1 rounded-xl border border-slate-700/90 bg-[#081020] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-400/70"
+                className="min-w-0 flex-1 rounded-none border border-slate-700/90 bg-[#081020] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-400/70"
               />
               <button
                 type="submit"
                 disabled={sending || text.trim().length === 0}
-                className="rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:brightness-110 disabled:opacity-50"
+                className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:brightness-110 disabled:opacity-50"
               >
                 {sending ? 'Sending...' : 'Send'}
               </button>
@@ -107,12 +107,12 @@ export default function ChatPanel({ matchId, messages }) {
             </div>
           </form>
         ) : (
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#081020] px-3.5 py-2.5 text-xs text-slate-300">
+          <div className="mt-3 flex items-center justify-between rounded-none border border-slate-700/80 bg-[#081020] px-3.5 py-2.5 text-xs text-slate-300">
             <span>Sign in to join fan chat.</span>
             <button
               type="button"
               onClick={openAuthModal}
-              className="rounded-lg bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
+              className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
             >
               Sign In
             </button>

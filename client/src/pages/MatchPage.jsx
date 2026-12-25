@@ -49,7 +49,7 @@ export default function MatchPage() {
 
   if (loading) {
     return (
-      <div className="kb-card rounded-2xl p-10 text-center">
+      <div className="kb-card rounded-none p-10 text-center">
         <p className="text-sm font-bold text-white">Connecting to live match {id}...</p>
         <p className="mt-1 text-xs text-slate-400">
           Hydrating scorecard, ball-by-ball feed, leaderboard, and fan chat.
@@ -62,7 +62,7 @@ export default function MatchPage() {
     return (
       <div
         role="alert"
-        className="kb-card space-y-3 rounded-2xl border-rose-500/40 p-6 text-center"
+        className="kb-card space-y-3 rounded-none border-rose-500/40 p-6 text-center"
       >
         <h1 className="text-lg font-bold text-white">Could not load match</h1>
         <p className="text-sm text-rose-200">{error}</p>
@@ -70,13 +70,13 @@ export default function MatchPage() {
           <button
             type="button"
             onClick={reload}
-            className="rounded-lg bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2 text-xs font-bold text-slate-950"
+            className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2 text-xs font-bold text-slate-950"
           >
             Retry
           </button>
           <Link
             to="/"
-            className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="rounded-none border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
           >
             Back to Matches
           </Link>
@@ -182,7 +182,7 @@ export default function MatchPage() {
         <button
           type="button"
           onClick={() => setMobileAskOpen(true)}
-          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/35 hover:brightness-110 lg:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-none bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/35 hover:brightness-110 lg:hidden"
         >
           <span aria-hidden="true">✦</span>
           Ask AI
@@ -221,7 +221,7 @@ export default function MatchPage() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => selectTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-bold transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-none py-1 text-[10px] font-bold transition ${
                   active ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -232,7 +232,7 @@ export default function MatchPage() {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="h-1 w-1 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"
+                    className="h-1 w-1 rounded-none bg-emerald-400 shadow-[0_0_6px_#34d399]"
                   />
                 )}
               </button>

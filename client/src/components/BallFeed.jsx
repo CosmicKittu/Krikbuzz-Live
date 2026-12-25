@@ -36,7 +36,7 @@ export default function BallFeed({ balls, summaries }) {
   });
 
   return (
-    <section className="kb-card overflow-hidden rounded-2xl">
+    <section className="kb-card overflow-hidden rounded-none">
       {/* Header matching "AI LIVE COMMENTARY" + ALL / WICKETS / BOUNDARIES pills */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 px-4 py-3">
         <h2 className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-slate-200 uppercase">
@@ -60,7 +60,7 @@ export default function BallFeed({ balls, summaries }) {
               type="button"
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-md px-2.5 py-1 text-[10px] font-bold tracking-wider transition ${
+              className={`rounded-none px-2.5 py-1 text-[10px] font-bold tracking-wider transition ${
                 filter === f.id
                   ? 'border border-sky-400/60 bg-sky-500/20 text-sky-300'
                   : 'border border-transparent bg-slate-800/60 text-slate-400 hover:text-slate-200'
@@ -78,7 +78,7 @@ export default function BallFeed({ balls, summaries }) {
           {summaries.map((s) => (
             <article
               key={s.innings}
-              className="rounded-xl border border-emerald-500/35 bg-emerald-950/30 p-3.5"
+              className="rounded-none border border-emerald-500/35 bg-emerald-950/30 p-3.5"
             >
               <h3 className="text-[11px] font-extrabold tracking-wider text-emerald-300 uppercase">
                 Innings {s.innings} Summary
@@ -127,7 +127,7 @@ export default function BallFeed({ balls, summaries }) {
                 </div>
 
                 <span
-                  className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${pill.classes}`}
+                  className={`shrink-0 rounded-none px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${pill.classes}`}
                 >
                   {pill.label}
                 </span>

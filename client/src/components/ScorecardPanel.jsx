@@ -3,7 +3,7 @@ import { useState } from 'react';
 function InningsTable({ innings }) {
   if (!innings) {
     return (
-      <div className="kb-card rounded-2xl p-6 text-center text-sm text-slate-400">
+      <div className="kb-card rounded-none p-6 text-center text-sm text-slate-400">
         This innings has not started yet.
       </div>
     );
@@ -19,7 +19,7 @@ function InningsTable({ innings }) {
 
   return (
     <div className="space-y-4">
-      <div className="kb-card overflow-x-auto rounded-2xl">
+      <div className="kb-card overflow-x-auto rounded-none">
         <div className="flex items-center justify-between border-b border-slate-800/90 px-4 py-3">
           <h3 className="text-sm font-extrabold text-white">
             {innings.battingTeam?.name || `Innings ${innings.innings}`} Batting
@@ -74,7 +74,7 @@ function InningsTable({ innings }) {
         </div>
       </div>
 
-      <div className="kb-card overflow-x-auto rounded-2xl">
+      <div className="kb-card overflow-x-auto rounded-none">
         <div className="border-b border-slate-800/90 px-4 py-3">
           <h3 className="text-sm font-extrabold text-white">
             {innings.bowlingTeam?.name || 'Bowling'}
@@ -115,7 +115,7 @@ function InningsTable({ innings }) {
       </div>
 
       {(innings.fallOfWickets?.length ?? 0) > 0 && (
-        <div className="kb-card rounded-2xl p-4">
+        <div className="kb-card rounded-none p-4">
           <h3 className="text-xs font-extrabold tracking-wider text-slate-400 uppercase">
             Fall of Wickets
           </h3>
@@ -123,7 +123,7 @@ function InningsTable({ innings }) {
             {innings.fallOfWickets.map((f) => (
               <span
                 key={`${f.wicketNumber}-${f.playerOut}`}
-                className="rounded-lg border border-slate-700/80 bg-[#081020] px-2.5 py-1 tabular-nums"
+                className="rounded-none border border-slate-700/80 bg-[#081020] px-2.5 py-1 tabular-nums"
               >
                 <strong className="text-rose-300">
                   {f.runs}-{f.wicketNumber}
@@ -144,7 +144,7 @@ export default function ScorecardPanel({ scorecard }) {
 
   if (!scorecard) {
     return (
-      <div className="kb-card rounded-2xl p-6 text-center text-sm text-slate-400">
+      <div className="kb-card rounded-none p-6 text-center text-sm text-slate-400">
         Loading scorecard...
       </div>
     );
@@ -152,7 +152,7 @@ export default function ScorecardPanel({ scorecard }) {
 
   return (
     <div className="space-y-4">
-      <div className="kb-card grid grid-cols-2 gap-1.5 rounded-2xl p-1.5">
+      <div className="kb-card grid grid-cols-2 gap-1.5 rounded-none p-1.5">
         {[1, 2].map((num) => {
           const inn = scorecard.innings?.[num];
           const label = inn?.battingTeam?.shortName || `Innings ${num}`;
@@ -161,7 +161,7 @@ export default function ScorecardPanel({ scorecard }) {
               key={num}
               type="button"
               onClick={() => setSelectedInnings(num)}
-              className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
+              className={`rounded-none px-3 py-2 text-xs font-bold transition ${
                 active === num
                   ? 'bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 shadow'
                   : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'

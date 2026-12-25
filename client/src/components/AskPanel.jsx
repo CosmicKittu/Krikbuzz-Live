@@ -61,7 +61,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
   }
 
   return (
-    <section className="kb-card-glow flex flex-col overflow-hidden rounded-2xl">
+    <section className="kb-card-glow flex flex-col overflow-hidden rounded-none">
       {/* Header matching "Ask Krikbuzz AI  ● LIVE CONTEXT" */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/90 px-4 py-3">
         <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             ✦
           </span>
           <h2 className="text-sm font-extrabold text-white">Ask Krikbuzz AI</h2>
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-emerald-300 uppercase">
+          <span className="inline-flex items-center gap-1 rounded-none border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-emerald-300 uppercase">
             <span aria-hidden="true">●</span> LIVE CONTEXT
           </span>
         </div>
@@ -78,7 +78,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close Ask Krikbuzz AI"
-            className="rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-none px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             ✕
           </button>
@@ -87,7 +87,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         {/* LIVE MATCH SUMMARY telemetry card */}
-        <div className="rounded-xl border border-indigo-400/35 bg-gradient-to-br from-[#132544] via-[#101e3a] to-[#0b1529] p-3.5">
+        <div className="rounded-none border border-indigo-400/35 bg-gradient-to-br from-[#132544] via-[#101e3a] to-[#0b1529] p-3.5">
           <p className="text-[10px] font-extrabold tracking-widest text-emerald-300 uppercase">
             Live Match Summary
           </p>
@@ -121,19 +121,19 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         {/* Conversation history */}
         <div className="max-h-72 space-y-3 overflow-y-auto pr-0.5">
           {history.length === 0 ? (
-            <div className="rounded-xl border border-slate-800/80 bg-[#081020]/70 p-3.5 text-xs text-slate-400">
+            <div className="rounded-none border border-slate-800/80 bg-[#081020]/70 p-3.5 text-xs text-slate-400">
               Every answer is computed deterministically from stored balls—numbers are verified
               before display.
             </div>
           ) : (
             history.map((item) => (
               <div key={item.id} className="space-y-2">
-                <div className="ml-6 rounded-xl border border-sky-500/30 bg-[#152847] px-3 py-2 text-xs text-slate-100">
+                <div className="ml-6 rounded-none border border-sky-500/30 bg-[#152847] px-3 py-2 text-xs text-slate-100">
                   <p>{item.question}</p>
                   <p className="mt-1 text-right text-[10px] text-slate-400">{item.time}</p>
                 </div>
 
-                <div className="rounded-xl border border-slate-700/80 bg-[#0b1528] p-3 text-xs leading-relaxed text-slate-100">
+                <div className="rounded-none border border-slate-700/80 bg-[#0b1528] p-3 text-xs leading-relaxed text-slate-100">
                   <div className="flex items-start gap-2">
                     <span aria-hidden="true" className="mt-0.5 text-sky-400">
                       ✦
@@ -161,7 +161,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
                 type="button"
                 disabled={asking}
                 onClick={() => submitQuestion(q)}
-                className="rounded-lg border border-slate-700/90 bg-[#0a1324] px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-400/60 hover:text-white disabled:opacity-50"
+                className="rounded-none border border-slate-700/90 bg-[#0a1324] px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-400/60 hover:text-white disabled:opacity-50"
               >
                 {q}
               </button>
@@ -172,7 +172,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200"
+            className="rounded-none border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200"
           >
             {error}
           </p>
@@ -191,13 +191,13 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about stats, overs, top scorer..."
-              className="min-w-0 flex-1 rounded-xl border border-slate-700/90 bg-[#070f1e] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400/70"
+              className="min-w-0 flex-1 rounded-none border border-slate-700/90 bg-[#070f1e] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400/70"
             />
             <button
               type="submit"
               disabled={asking || question.trim().length === 0}
               aria-label="Send question"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110 disabled:opacity-50"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110 disabled:opacity-50"
             >
               {asking ? (
                 <span className="text-[10px] font-black">...</span>
@@ -209,12 +209,12 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             </button>
           </form>
         ) : (
-          <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#081020] px-3 py-2.5 text-xs text-slate-300">
+          <div className="flex items-center justify-between rounded-none border border-slate-700/80 bg-[#081020] px-3 py-2.5 text-xs text-slate-300">
             <span>Sign in to ask verified AI questions.</span>
             <button
               type="button"
               onClick={openAuthModal}
-              className="rounded-lg bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1 text-xs font-bold text-slate-950 hover:brightness-110"
+              className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1 text-xs font-bold text-slate-950 hover:brightness-110"
             >
               Sign In
             </button>

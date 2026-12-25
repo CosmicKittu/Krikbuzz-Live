@@ -107,7 +107,7 @@ export default function StadiumVisualizer({ latestBall }) {
   const labelY = Math.max(30, shot.endY - 16);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-700/70 bg-[#060c18]">
+    <div className="relative overflow-hidden rounded-none border border-slate-700/70 bg-[#060c18]">
       <svg
         viewBox="0 0 640 240"
         className="block h-44 w-full sm:h-56"
@@ -167,7 +167,7 @@ export default function StadiumVisualizer({ latestBall }) {
         {[95, 195, 445, 545].map((x) => (
           <g key={x} opacity="0.9">
             <line x1={x} y1="68" x2={x} y2="26" stroke="#334155" strokeWidth="2" />
-            <rect x={x - 10} y="20" width="20" height="8" rx="2" fill="#e0f2fe" />
+            <rect x={x - 10} y="20" width="20" height="8" rx="0" fill="#e0f2fe" />
           </g>
         ))}
 
@@ -299,7 +299,7 @@ export default function StadiumVisualizer({ latestBall }) {
                 y="-12"
                 width="116"
                 height="21"
-                rx="10"
+                rx="0"
                 fill="#0b1528"
                 fillOpacity="0.92"
                 stroke={shot.color}
@@ -328,7 +328,7 @@ export default function StadiumVisualizer({ latestBall }) {
             type="button"
             onClick={() => setViewMode(m.id)}
             aria-pressed={viewMode === m.id}
-            className={`rounded-md border px-2 py-1 text-[10px] font-semibold backdrop-blur transition ${
+            className={`rounded-none border px-2 py-1 text-[10px] font-semibold backdrop-blur transition ${
               viewMode === m.id
                 ? 'border-sky-400/70 bg-sky-500/25 text-white'
                 : 'border-slate-700/80 bg-[#070d19]/75 text-slate-300 hover:border-slate-500 hover:text-white'

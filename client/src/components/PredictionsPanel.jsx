@@ -105,7 +105,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
   }
 
   return (
-    <section className="kb-card rounded-2xl p-3.5">
+    <section className="kb-card rounded-none p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[11px] font-extrabold tracking-wider text-sky-300 uppercase">
           Predict the Next Over
@@ -114,7 +114,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
       </div>
 
       {!primary ? (
-        <p className="mt-2 rounded-lg border border-slate-800 bg-[#081020] px-3 py-2 text-xs text-slate-400">
+        <p className="mt-2 rounded-none border border-slate-800 bg-[#081020] px-3 py-2 text-xs text-slate-400">
           LOCKED — Waiting for next prediction window.
         </p>
       ) : (
@@ -132,7 +132,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
                   type="button"
                   disabled={Boolean(existing) || submitting !== null}
                   onClick={() => handlePick(bucket)}
-                  className={`rounded-xl border px-2 py-2.5 text-center transition ${
+                  className={`rounded-none border px-2 py-2.5 text-center transition ${
                     picked
                       ? 'border-sky-400 bg-sky-500/20 text-white shadow-[0_0_16px_rgba(56,189,248,0.28)]'
                       : 'border-slate-700/80 bg-[#0a1426] text-slate-200 hover:border-sky-500/60 disabled:opacity-50'
@@ -152,7 +152,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
       {feedback && (
         <p
           role={feedback.type === 'err' ? 'alert' : 'status'}
-          className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] ${
+          className={`mt-2 rounded-none px-2.5 py-1.5 text-[11px] ${
             feedback.type === 'err'
               ? 'border border-rose-500/40 bg-rose-950/60 text-rose-200'
               : 'border border-emerald-500/40 bg-emerald-950/50 text-emerald-200'
@@ -269,10 +269,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
     <div className="space-y-5">
       {/* Top 4 KPI Stat Cards (matching Screen 1) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="kb-card flex items-center gap-3.5 rounded-2xl p-4">
+        <div className="kb-card flex items-center gap-3.5 rounded-none p-4">
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/15 text-lg text-amber-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-amber-400/30 bg-amber-500/15 text-lg text-amber-300"
           >
             ★
           </span>
@@ -287,10 +287,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card flex items-center gap-3.5 rounded-2xl p-4">
+        <div className="kb-card flex items-center gap-3.5 rounded-none p-4">
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-lg text-emerald-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-emerald-400/30 bg-emerald-500/15 text-lg text-emerald-300"
           >
             ◎
           </span>
@@ -307,10 +307,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card flex items-center gap-3.5 rounded-2xl p-4">
+        <div className="kb-card flex items-center gap-3.5 rounded-none p-4">
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/30 bg-orange-500/15 text-lg text-orange-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-orange-400/30 bg-orange-500/15 text-lg text-orange-300"
           >
             ▲
           </span>
@@ -325,10 +325,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card flex items-center gap-3.5 rounded-2xl p-4">
+        <div className="kb-card flex items-center gap-3.5 rounded-none p-4">
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/15 text-lg text-sky-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-sky-400/30 bg-sky-500/15 text-lg text-sky-300"
           >
             #
           </span>
@@ -348,13 +348,13 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left 8 cols: Live Over Predictions + Prediction History */}
         <div className="space-y-5 lg:col-span-8">
-          <section className="kb-card rounded-2xl p-4 sm:p-5">
+          <section className="kb-card rounded-none p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-3">
               <h2 className="text-xs font-extrabold tracking-wider text-sky-300 uppercase">
                 Live &amp; Upcoming Over Predictions
               </h2>
               <div className="flex items-center gap-2.5 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white uppercase">
+                <span className="inline-flex items-center gap-1 rounded-none bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white uppercase">
                   <span aria-hidden="true">●</span> {primaryWindow ? 'LIVE' : 'LOCKED'}
                 </span>
                 <span className="text-amber-300">⚡ WIN +10 PTS (ADJ +3)</span>
@@ -362,7 +362,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             </div>
 
             {!primaryWindow ? (
-              <div className="mt-4 rounded-xl border border-slate-800 bg-[#081020] p-4 text-xs text-slate-300">
+              <div className="mt-4 rounded-none border border-slate-800 bg-[#081020] p-4 text-xs text-slate-300">
                 Status: <strong className="text-amber-300">LOCKED</strong> — No open prediction
                 window right now. The next window opens automatically when the new over begins.
               </div>
@@ -384,7 +384,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                         type="button"
                         disabled={Boolean(primaryExisting) || submittingKey !== null}
                         onClick={() => handlePick(primaryWindow, bucket)}
-                        className={`group rounded-xl border p-3.5 text-left transition ${
+                        className={`group rounded-none border p-3.5 text-left transition ${
                           picked
                             ? 'border-sky-400 bg-sky-500/15 shadow-[0_0_20px_rgba(56,189,248,0.28)]'
                             : 'border-slate-700/80 bg-[#0b1528] hover:border-sky-500/60 hover:bg-[#10203a] disabled:cursor-not-allowed disabled:opacity-55'
@@ -394,7 +394,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                           <span className="flex items-center gap-2 text-xs font-extrabold text-white">
                             <span
                               aria-hidden="true"
-                              className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[10px] ${
+                              className={`inline-flex h-4 w-4 items-center justify-center rounded-none border text-[10px] ${
                                 picked
                                   ? 'border-sky-300 bg-sky-400 text-slate-950'
                                   : 'border-slate-500 text-transparent'
@@ -409,9 +409,9 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                           </span>
                         </div>
 
-                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-none bg-slate-800">
                           <div
-                            className={`h-full rounded-full transition-all ${
+                            className={`h-full rounded-none transition-all ${
                               picked ? 'w-full bg-sky-400' : 'w-1/3 bg-slate-600 group-hover:bg-sky-500/60'
                             }`}
                           />
@@ -432,12 +432,12 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                 {/* Secondary window (Innings 2 Over 1 during Innings 1) + Upcoming locked pills */}
                 <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-800/80 pt-3">
                   {secondaryWindow && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 rounded-none border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs">
                       <span className="font-bold text-amber-200">
                         ★ Early Open: Inn {secondaryWindow.innings} Over {secondaryWindow.over}
                       </span>
                       {findPrediction(secondaryWindow.innings, secondaryWindow.over) ? (
-                        <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
+                        <span className="rounded-none bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
                           Picked:{' '}
                           {findPrediction(secondaryWindow.innings, secondaryWindow.over).bucket}
                         </span>
@@ -449,7 +449,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                               type="button"
                               disabled={submittingKey !== null}
                               onClick={() => handlePick(secondaryWindow, b)}
-                              className="rounded-md border border-amber-300/40 bg-[#0b1528] px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/20 disabled:opacity-50"
+                              className="rounded-none border border-amber-300/40 bg-[#0b1528] px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/20 disabled:opacity-50"
                             >
                               {b}
                             </button>
@@ -460,7 +460,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                   )}
 
                   {primaryWindow.over + 1 <= (scorecard?.oversPerInnings ?? 20) && (
-                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#081020] px-3 py-2 text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 rounded-none border border-slate-800 bg-[#081020] px-3 py-2 text-xs text-slate-400">
                       🔒 Over {primaryWindow.over + 1} · Unlocks Soon
                     </span>
                   )}
@@ -469,12 +469,12 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             )}
 
             {!isAuthenticated && (
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#081020] px-3.5 py-2.5 text-xs text-slate-300">
+              <div className="mt-4 flex items-center justify-between rounded-none border border-slate-700/80 bg-[#081020] px-3.5 py-2.5 text-xs text-slate-300">
                 <span>Sign in to lock in predictions and climb the match leaderboard.</span>
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="rounded-lg bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
+                  className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
                 >
                   Sign In
                 </button>
@@ -484,7 +484,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             {feedback && (
               <p
                 role={feedback.type === 'error' ? 'alert' : 'status'}
-                className={`mt-3 rounded-xl border px-3.5 py-2 text-xs ${
+                className={`mt-3 rounded-none border px-3.5 py-2 text-xs ${
                   feedback.type === 'error'
                     ? 'border-rose-500/40 bg-rose-950/60 text-rose-200'
                     : 'border-emerald-500/40 bg-emerald-950/50 text-emerald-200'
@@ -496,7 +496,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </section>
 
           {/* PREDICTION HISTORY table matching Screen 1 */}
-          <section className="kb-card overflow-hidden rounded-2xl">
+          <section className="kb-card overflow-hidden rounded-none">
             <div className="flex items-center justify-between border-b border-slate-800/90 px-4 py-3">
               <h2 className="text-xs font-extrabold tracking-wider text-slate-200 uppercase">
                 Prediction History
@@ -538,7 +538,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                           </td>
                           <td className="px-3 py-3">
                             <span
-                              className={`inline-block rounded px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${statusBadge.cls}`}
+                              className={`inline-block rounded-none px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${statusBadge.cls}`}
                             >
                               {statusBadge.label}
                             </span>
@@ -566,7 +566,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
 
         {/* Right 4 cols: Leaderboard + Live Match Pulse */}
         <div className="space-y-5 lg:col-span-4">
-          <section className="kb-card overflow-hidden rounded-2xl">
+          <section className="kb-card overflow-hidden rounded-none">
             <div className="flex items-center justify-between border-b border-slate-800/90 px-4 py-3">
               <h2 className="text-xs font-extrabold tracking-wider text-sky-300 uppercase">
                 🏆 Leaderboard
@@ -596,7 +596,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                   return (
                     <li
                       key={entry.userId}
-                      className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2.5 ${
+                      className={`flex items-center justify-between gap-2 rounded-none px-2.5 py-2.5 ${
                         isYou
                           ? 'border border-sky-400/50 bg-sky-500/15 shadow-[0_0_16px_rgba(56,189,248,0.18)]'
                           : ''
@@ -604,11 +604,11 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${rankMedal}`}
+                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-[11px] font-black ${rankMedal}`}
                         >
                           {idx < 3 ? `#${idx + 1}` : idx + 1}
                         </span>
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-600 bg-slate-800 text-[10px] font-bold text-slate-200">
+                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none border border-slate-600 bg-slate-800 text-[10px] font-bold text-slate-200">
                           {initialsFor(entry.name)}
                         </span>
                         <div className="min-w-0">
@@ -638,7 +638,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </section>
 
           {/* Match Pulse card (real current-cycle scorecard share) */}
-          <section className="kb-card rounded-2xl p-4">
+          <section className="kb-card rounded-none p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-extrabold tracking-wider text-slate-200 uppercase">
                 Live Scoring Pulse
@@ -662,10 +662,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                         <strong className="text-white">{b.runs}</strong> runs ({b.pct}%)
                       </span>
                     </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-none bg-slate-800">
                       <div
                         style={{ width: `${Math.max(4, b.pct)}%` }}
-                        className={`h-full rounded-full ${
+                        className={`h-full rounded-none ${
                           idx === 0
                             ? 'bg-emerald-400'
                             : idx === 1
