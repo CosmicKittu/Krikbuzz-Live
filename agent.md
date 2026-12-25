@@ -24,7 +24,7 @@ Three properties matter most. When trade-offs appear, protect them in this order
 | Client | React with Vite, React Router, Tailwind CSS |
 | Validation | `zod` on every request body, query and param |
 | Auth | `jsonwebtoken`, `bcrypt` |
-| LLM | One provider behind `server/src/ai/llm.js` (Gemini or Groq) |
+| LLM | One OpenAI-compatible provider behind `server/src/ai/llm.js` (default NVIDIA NIM Nemotron) **[decision]** |
 | Tests | Vitest, Supertest, `mongodb-memory-server` |
 | Scale-out (G1) | Redis pub/sub, optional |
 
@@ -41,12 +41,12 @@ server/
     index.js       Starts HTTP, WebSocket hub and simulator
     app.js         Express app, exported without listening so tests can use it
     config.js      Reads and validates env vars; nothing else touches process.env
-    models/        User, Match, Ball, Prediction, ChatMessage
+    models/        User, Match, Ball, Prediction, ChatMessage, index.js (ensureIndexes)
     routes/        Thin: validate, call a service, respond
     services/      Business logic
     realtime/      hub.js (connections, replay, fan-out), bus.js (in-memory or Redis)
     simulator/     engine.js (pure ball generation), runner.js (timer, persistence)
-    ai/            llm.js, commentary.js, ask.js, moderation.js, summary.js
+    ai/            llm.js, verify.js, commentary.js, ask.js, moderation.js, summary.js
     middleware/    auth, requireAdmin, rateLimit, errorHandler
   scripts/seed.js  Creates the admin user and the demo match
   test/            unit/, contract/, load/
@@ -66,7 +66,7 @@ npm run lint
 npm run build
 ```
 
-Env vars, all listed in `.env.example`: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `LLM_API_KEY`, `LLM_MODEL`, `BALL_INTERVAL_MS` (default 2500), `DEMO_OVERS` (default 20), `REDIS_URL` (optional).
+Env vars, all listed in `.env.example`: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `LLM_API_KEY`, `LLM_MODEL` (default `nvidia/nemotron-3.5-lightning-30b-a3b`), `LLM_BASE_URL` (default `https://integrate.api.nvidia.com/v1`), `BALL_INTERVAL_MS` (default 2500), `DEMO_OVERS` (default 20), `REDIS_URL` (optional).
 
 Never commit `.env` or any key. The server must start and work without `LLM_API_KEY`, using the fallbacks in section 10.
 
@@ -81,6 +81,7 @@ Never commit `.env` or any key. The server must start and work without `LLM_API_
 | `GET /api/matches/:id` | none | Match, current scorecard and `lastSeq` **[decision]** |
 | `GET /api/matches/:id/balls?since=<seq>` | none | `{ balls: [...] }`, every ball with `seq > since`, ascending **[contract]** |
 | `POST /api/matches/:id/predictions` `{innings,over,bucket}` | fan | 201; bucket is `0-5`, `6-10` or `11+` **[contract]** |
+| `GET /api/matches/:id/predictions/me` | fan | Current-cycle predictions for the signed-in user **[decision]** |
 | `GET /api/matches/:id/leaderboard` | none | `{ leaderboard: [{ userId, name, points }] }`, highest first |
 | `GET /api/matches/:id/chat` | none | Latest 50 messages **[decision]** |
 | `POST /api/matches/:id/chat` `{text}` | fan | 201; 422 if moderated, 429 if rate limited **[contract]** |
@@ -121,8 +122,18 @@ Only `ball` messages carry a field called `seq`, so nothing else can be mistaken
 
 Required unique indexes:
 
+- User `{ email }`
+- Match `{ matchId }`
 - Ball `{ matchId, seq }`
 - Prediction `{ matchId, cycle, innings, over, userId }`
+
+Query indexes **[decision]**:
+
+- Match `{ status, updatedAt: -1 }`
+- Ball `{ matchId, cycle, seq }` (cycle rebuild, Ask the match, retention pruning)
+- Ball `{ matchId, cycle, innings, over, seq }` (over lock check, over scoring, innings summary)
+- Prediction `{ matchId, cycle, userId, points }` (covered current-cycle leaderboard & user picks)
+- ChatMessage `{ matchId, createdAt: -1 }` (latest 50 chat messages)
 
 **Cycles [decision].** The demo loops forever, so innings 1 over 1 happens many times. `cycle` counts the loops. `seq` keeps increasing across loops and restarts and **never resets**, otherwise reconnect replay breaks. The API resolves `{innings, over}` against the current cycle. As a result, innings 1 over 1 of a new cycle cannot be predicted, because it has already started when the cycle begins. We accept this.
 
@@ -229,6 +240,7 @@ Questions and chat are untrusted text. Pass them as delimited data, never as ins
 ## 12. UI (M7)
 
 - Design for a 360 px wide phone first. The score stays visible while scrolling.
+- Flat Midnight Navy surfaces with sharp square boundaries (no CSS gradients or neon glows) and an interactive SVG stadium visualizer on the live broadcast view. **[decision]**
 - Every data view has loading, empty and error states, and errors offer a retry.
 - Use semantic HTML, real buttons, labelled inputs, visible focus and WCAG AA contrast.
 - Announce wickets and over ends through an `aria-live="polite"` region, not every ball.
