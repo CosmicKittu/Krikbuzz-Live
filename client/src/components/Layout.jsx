@@ -93,6 +93,15 @@ export default function Layout({ children }) {
                   </button>
                 );
               })}
+              {user?.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  aria-current={location.pathname === '/admin' ? 'page' : undefined}
+                  className="px-3.5 py-2 text-sm font-semibold text-ink-soft hover:text-ink aria-[current=page]:text-ink"
+                >
+                  Dashboard
+                </Link>
+              )}
             </nav>
           </div>
 

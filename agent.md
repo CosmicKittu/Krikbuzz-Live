@@ -77,7 +77,9 @@ Never commit `.env` or any key. The server must start and work without `LLM_API_
 | `GET /api/health` | none | `{ "status": "ok" }` **[contract]** |
 | `POST /api/auth/signup` `{email,password,name}` | none | `{ token, user }` **[contract]** |
 | `POST /api/auth/login` `{email,password}` | none | `{ token, user }` **[contract]** |
-| `GET /api/matches` | none | `{ matches: [...] }` |
+| `GET /api/matches` | none | `{ matches: [...] }`, live first; each also has `scores`, `result` and `simulating` |
+| `POST /api/matches` `{teams,oversPerInnings}` | admin | 201 `{ match }`; two teams of exactly 11, `matchId` is made from the short names **[decision]** |
+| `POST /api/matches/:id/balls` `{bowler,type,runs,wicket}` | admin | 201 `{ ball, completed, result }`; 409 while the simulator runs or once the match is over **[decision]** |
 | `GET /api/matches/:id` | none | Match, current scorecard and `lastSeq` **[decision]** |
 | `GET /api/matches/:id/balls?since=<seq>` | none | `{ balls: [...] }`, every ball with `seq > since`, ascending **[contract]** |
 | `POST /api/matches/:id/predictions` `{innings,over,bucket}` | fan | 201; bucket is `0-5`, `6-10` or `11+` **[contract]** |
@@ -88,6 +90,7 @@ Never commit `.env` or any key. The server must start and work without `LLM_API_
 | `POST /api/matches/:id/ask` `{question}` | fan | `{ answer }` **[contract]** |
 | `GET /api/real-matches` | none | `{ available, stale, updatedAt, matches }`: real fixtures and results, two days either side of today **[decision]** |
 | `POST /api/matches/:id/simulate` | admin | 401 without a token, 403 for a fan **[contract]** |
+| `DELETE /api/matches/:id/simulate` | admin | Stops the simulator **[decision]** |
 
 Rules:
 
@@ -171,6 +174,10 @@ All scoring goes through `shared/scoring.js`. Do not recompute totals anywhere e
 Save before broadcasting: a fan must never see a ball that replay cannot return.
 
 The brief requires a ball at least every 3 seconds. This applies between overs, innings and cycles too, so there are no pauses. The default of 2500 ms leaves margin; do not raise the default or a deployed value to 3000. `BALL_INTERVAL_MS` accepts up to 60000 so a developer can watch the demo at a calmer pace locally. **[decision]** Only one simulator may run per match (with Redis, use a lock that expires). On startup, rebuild state from stored balls and continue from `lastSeq`.
+
+**Hand scoring [decision].** The admin dashboard (`/admin`) scores a match through `simulator.recordBall`, which shares the simulator's save, broadcast and side-effect path. `services/scoringService.js` checks the delivery against the current state; the server decides who is on strike, never the client. A match is scored by hand or by the simulator, not both at once. Hand-scored matches end as `completed`; only simulated ones loop. Saved balls cannot be undone, because `seq` has already reached fans.
+
+**Sample matches [decision].** `scripts/sampleMatches.js` adds one finished, one live and one upcoming match (`sample-*`) with invented teams and players. Existing ones are never overwritten. Only `demo` and `sample-live` start on boot.
 
 **Reconnect replay.** A naive "query, then subscribe" loses balls that arrive in between. On connect:
 

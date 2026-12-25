@@ -1,4 +1,8 @@
-import { getOpenPredictionWindows, rebuildMatchState } from '@krikbuzz/shared/scoring.js';
+import {
+  computeMatchResult,
+  getOpenPredictionWindows,
+  rebuildMatchState,
+} from '@krikbuzz/shared/scoring.js';
 import { Ball } from '../models/Ball.js';
 import { Match } from '../models/Match.js';
 import { AppError } from '../errors.js';
@@ -48,11 +52,76 @@ export function serializeMatch(doc) {
   };
 }
 
-export async function listMatches() {
-  const docs = await Match.find().sort({ status: 1, updatedAt: -1 }).lean();
+const LIST_ORDER = { live: 0, scheduled: 1, completed: 2 };
+
+/** Latest score of each innings, read from the snapshot stored on its last ball. */
+async function summariseScores(match) {
+  const lastBalls = await Promise.all(
+    [1, 2].map((innings) =>
+      Ball.findOne({ matchId: match.matchId, cycle: match.cycle, innings })
+        .sort({ over: -1, seq: -1 })
+        .select({ score: 1 })
+        .lean()
+    )
+  );
+  const innings = lastBalls.flatMap((ball, i) =>
+    ball
+      ? [
+          {
+            innings: i + 1,
+            battingTeam: { name: match.teams[i].name },
+            runs: ball.score.runs,
+            wickets: ball.score.wickets,
+            overs: ball.score.overs,
+          },
+        ]
+      : []
+  );
+  const result =
+    match.status === 'completed' && innings.length === 2
+      ? computeMatchResult(innings[0], { ...innings[1], completed: true })
+      : null;
   return {
-    matches: docs.map(serializeMatch),
+    scores: innings.map(({ battingTeam, ...rest }) => ({ team: battingTeam.name, ...rest })),
+    result,
   };
+}
+
+export async function listMatches() {
+  const docs = await Match.find().sort({ updatedAt: -1 }).lean();
+  docs.sort((a, b) => LIST_ORDER[a.status] - LIST_ORDER[b.status]);
+  return {
+    matches: await Promise.all(
+      docs.map(async (doc) => ({ ...serializeMatch(doc), ...(await summariseScores(doc)) }))
+    ),
+  };
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+export async function createMatch({ teams, oversPerInnings }) {
+  const base = slugify(`${teams[0].shortName}-vs-${teams[1].shortName}`) || 'match';
+  for (let attempt = 1; attempt <= 50; attempt++) {
+    try {
+      const doc = await Match.create({
+        matchId: attempt === 1 ? base : `${base}-${attempt}`,
+        title: `${teams[0].name} vs ${teams[1].name}`,
+        teams,
+        oversPerInnings,
+        status: 'scheduled',
+      });
+      return { match: serializeMatch(doc) };
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+    }
+  }
+  throw new AppError(409, 'MATCH_EXISTS', 'Too many matches between these teams');
 }
 
 export async function getMatchOrThrow(matchId) {

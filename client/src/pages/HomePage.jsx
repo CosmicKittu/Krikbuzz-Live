@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getHealth, getMatches, startSimulation } from '../lib/api.js';
+import { getHealth, getMatches } from '../lib/api.js';
 import RealMatches from '../components/RealMatches.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { MatchScores, MatchStatus } from '../components/MatchBits.jsx';
 import BatterDoodle from '../components/BatterDoodle.jsx';
 import { Cloud, Doodle, DoodleNote } from '../components/Doodles.jsx';
 
 export default function HomePage() {
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const [state, setState] = useState({
     loading: true,
     apiOk: false,
     matches: [],
     error: null,
   });
-  const [simNotice, setSimNotice] = useState(null);
 
   const load = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
@@ -39,20 +39,6 @@ export default function HomePage() {
   useEffect(() => {
     load();
   }, [load]);
-
-  async function handleStartSim(matchId) {
-    setSimNotice(null);
-    try {
-      const res = await startSimulation(matchId, token);
-      setSimNotice(
-        res.started
-          ? `Simulator started for ${matchId}.`
-          : `Simulator is already running for ${matchId}.`
-      );
-    } catch (err) {
-      setSimNotice(err.message || 'Failed to start simulator');
-    }
-  }
 
   return (
     <section className="space-y-6">
@@ -94,20 +80,11 @@ export default function HomePage() {
         <BatterDoodle className="mx-auto h-auto w-full max-w-[560px] px-2 pt-6" />
       </div>
 
-      {simNotice && (
-        <p
-          role="status"
-          className="border-l-4 border-leaf bg-leaf-soft px-4 py-2.5 text-xs text-leaf-deep"
-        >
-          {simNotice}
-        </p>
-      )}
-
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-display text-3xl">
             <Doodle name="stumps" className="h-8 w-8" />
-            Active Matches
+            Matches
           </h2>
           {!state.loading && (
             <button
@@ -154,43 +131,40 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-pen uppercase">
-                      <span aria-hidden="true">●</span> {m.status}
-                    </span>
+                    <MatchStatus status={m.status} />
                     <span className="text-xs tabular-nums text-ink-soft">
-                      {m.oversPerInnings} ov · Cycle {m.cycle}
+                      {m.oversPerInnings} overs a side
                     </span>
                   </div>
                   <h3 className="mt-3 flex items-center gap-2 font-display text-2xl">
                     <Doodle name="bat" className="h-8 w-8" />
                     {m.title}
                   </h3>
-                  <p className="mt-1 text-xs text-ink-soft">
-                    {m.teams?.map((t) => t.shortName).join(' vs ')} · Ball #{m.lastSeq}
-                  </p>
+                  <MatchScores match={m} />
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
-                    to={`/match/${encodeURIComponent(m.matchId)}`}
+                    to={`/match/${encodeURIComponent(m.matchId)}${m.status === 'completed' ? '?tab=scorecard' : ''}`}
                     className="kb-btn px-4 py-2 text-xs font-extrabold"
                   >
-                    Open Broadcast
+                    {{ live: 'Watch Live', completed: 'Full Scorecard' }[m.status] ?? 'Match Page'}
                   </Link>
-                  <Link
-                    to={`/match/${encodeURIComponent(m.matchId)}?tab=predictions`}
-                    className="px-2 py-2 text-sm font-bold text-sky-deep underline-offset-4 hover:underline"
-                  >
-                    Predictions
-                  </Link>
+                  {m.status !== 'completed' && (
+                    <Link
+                      to={`/match/${encodeURIComponent(m.matchId)}?tab=predictions`}
+                      className="px-2 py-2 text-sm font-bold text-sky-deep underline-offset-4 hover:underline"
+                    >
+                      Predictions
+                    </Link>
+                  )}
                   {user?.role === 'admin' && (
-                    <button
-                      type="button"
-                      onClick={() => handleStartSim(m.matchId)}
+                    <Link
+                      to={`/admin?match=${encodeURIComponent(m.matchId)}`}
                       className="px-2 py-2 text-sm font-bold text-sun-deep underline-offset-4 hover:underline"
                     >
-                      Start Simulator
-                    </button>
+                      Manage
+                    </Link>
                   )}
                 </div>
               </article>

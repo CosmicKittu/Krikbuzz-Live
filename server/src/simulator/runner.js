@@ -6,7 +6,11 @@ import { generateCommentary } from '../ai/commentary.js';
 import { generateInningsSummary } from '../ai/summary.js';
 import { getMatchOrThrow, pruneOldCycles, serializeBall } from '../services/matchService.js';
 import { getLeaderboard, scoreOverPredictions } from '../services/predictionService.js';
-import { createSeededRng, generateNextBall } from './engine.js';
+import { AppError } from '../errors.js';
+import { validateDelivery } from '../services/scoringService.js';
+import { buildBall, createSeededRng, generateNextBall } from './engine.js';
+
+const DUPLICATE_KEY = 11000;
 
 /**
  * Match simulator timer and persistence runner.
@@ -118,11 +122,16 @@ export function createSimulatorRunner({
     return { state, allPlayers };
   }
 
-  async function executeTick(matchId, entry) {
+  async function executeTick(
+    matchId,
+    entry,
+    makeStep = (e) => generateNextBall(e.state, e.rng),
+    { completes = false } = {}
+  ) {
     if (entry.inTick) return null;
     entry.inTick = true;
     try {
-      const { ball, nextState, events } = generateNextBall(entry.state, entry.rng);
+      const { ball, nextState, events } = makeStep(entry);
 
       // Step 3: Save ball to MongoDB BEFORE broadcasting
       const savedDoc = await Ball.create(ball);
@@ -132,7 +141,8 @@ export function createSimulatorRunner({
           $set: {
             lastSeq: ball.seq,
             cycle: ball.cycle,
-            status: 'live',
+            // Simulated matches loop straight into the next cycle, so they stay live.
+            status: completes && events.matchEnded ? 'completed' : 'live',
           },
         }
       );
@@ -167,6 +177,10 @@ export function createSimulatorRunner({
       } catch (err) {
         if (config.nodeEnv !== 'test') {
           console.error(`[simulator] tick error for ${matchId}:`, err);
+        }
+        if (err?.code === DUPLICATE_KEY) {
+          // Another writer stored this seq first: continue from what is in the database.
+          Object.assign(entry, await initState(matchId).catch(() => ({})));
         }
       } finally {
         scheduleNext(matchId, entry);
@@ -219,6 +233,47 @@ export function createSimulatorRunner({
         runners.set(matchId, entry);
       }
       return executeTick(matchId, entry);
+    },
+
+    /** Record one ball entered by a human scorer, through the same path as simulated balls. */
+    async recordBall(matchId, delivery) {
+      let entry = runners.get(matchId);
+      if (entry?.running) {
+        throw new AppError(409, 'SIMULATOR_RUNNING', 'Stop auto-play before scoring by hand');
+      }
+      if (!entry) {
+        const { state, allPlayers } = await initState(matchId);
+        // Another request may have loaded it meanwhile; both must share one entry.
+        entry = runners.get(matchId) ?? {
+          running: false,
+          timer: null,
+          state,
+          allPlayers,
+          rng: createSeededRng(seed),
+          inTick: false,
+        };
+        if (entry.running) {
+          throw new AppError(409, 'SIMULATOR_RUNNING', 'Stop auto-play before scoring by hand');
+        }
+        runners.set(matchId, entry);
+      }
+
+      const step = validateDelivery(entry.state, delivery);
+      try {
+        const ball = await executeTick(matchId, entry, (e) => buildBall(e.state, step), {
+          completes: true,
+        });
+        if (!ball) {
+          throw new AppError(409, 'BALL_IN_PROGRESS', 'The previous ball is still being saved');
+        }
+        return { ball, completed: entry.state.completed, result: entry.state.result };
+      } catch (err) {
+        if (err?.code === DUPLICATE_KEY) {
+          runners.delete(matchId);
+          throw new AppError(409, 'SCORE_CHANGED', 'The score changed; check it and try again');
+        }
+        throw err;
+      }
     },
 
     stop(matchId) {

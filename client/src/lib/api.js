@@ -99,6 +99,25 @@ export function askMatchQuestion(matchId, { question }, token) {
   });
 }
 
+export function createMatch(match, token) {
+  return apiRequest('/api/matches', { method: 'POST', body: match, token });
+}
+
+export function recordBall(matchId, delivery, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/balls`, {
+    method: 'POST',
+    body: delivery,
+    token,
+  });
+}
+
+export function stopSimulation(matchId, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 export function startSimulation(matchId, token) {
   return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
     method: 'POST',

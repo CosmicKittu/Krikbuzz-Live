@@ -46,7 +46,8 @@ This repository uses npm workspaces (`Node.js 20+`, ES modules). See [`krikbuzz_
 
 ## Data sources
 
-- The `demo` match is simulated and always live.
+- The `demo` match is simulated and always live. Three `sample-*` matches (finished, live, upcoming) use invented players.
+- **Dashboard:** sign in with the admin account and open `/admin` to add a match and score it ball by ball. Fans see each ball straight away.
 - Real fixtures and results on the home page come from [TheSportsDB](https://www.thesportsdb.com/) through `GET /api/real-matches`, cached for 10 minutes. The free key has no live scores. Scores that disagree with the result text are hidden.
 
 ## Scripts

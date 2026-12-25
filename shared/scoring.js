@@ -434,7 +434,7 @@ export function extractScoreSnapshot(inningsState) {
   };
 }
 
-function computeMatchResult(innings1, innings2) {
+export function computeMatchResult(innings1, innings2) {
   if (!innings1 || !innings2 || !innings2.completed) return null;
   const team1 = innings1.battingTeam?.name ?? 'Team 1';
   const team2 = innings2.battingTeam?.name ?? 'Team 2';
@@ -600,6 +600,34 @@ export function getOpenPredictionWindows(matchState) {
   }
 
   return windows;
+}
+
+/** Ways to be out on each kind of delivery (Laws 21, 22 and 23). */
+export const WICKETS_ALLOWED = {
+  none: ['bowled', 'caught', 'lbw', 'runout', 'stumped', 'hitwicket'],
+  wide: ['runout', 'stumped', 'hitwicket'],
+  noball: ['runout'],
+  bye: ['runout'],
+  legbye: ['runout'],
+};
+
+/**
+ * Bowlers allowed to bowl the next ball: the current bowler during an over, otherwise
+ * anyone who did not bowl the last over and has overs left (one fifth of the innings).
+ * Limits are relaxed only when a tiny squad leaves nobody eligible.
+ */
+export function eligibleBowlers(inningsState) {
+  if (inningsState.startedOvers?.[inningsState.currentOver] && inningsState.currentBowler) {
+    return [inningsState.currentBowler];
+  }
+  const players = inningsState.bowlingTeam?.players ?? [];
+  const maxLegalBalls = Math.max(1, Math.floor(inningsState.oversPerInnings / 5)) * 6;
+  const rested = players.filter((name) => name !== inningsState.lastOverBowler);
+  const eligible = rested.filter(
+    (name) => (inningsState.bowlers?.[name]?.legalBalls ?? 0) < maxLegalBalls
+  );
+  if (eligible.length > 0) return eligible;
+  return rested.length > 0 ? rested : players;
 }
 
 export function isOverOpenForPrediction(matchState, innings, over) {

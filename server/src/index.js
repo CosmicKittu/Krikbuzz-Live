@@ -7,11 +7,13 @@ import { createBus } from './realtime/bus.js';
 import { attachHub } from './realtime/hub.js';
 import { createSimulatorRunner } from './simulator/runner.js';
 import { seedDatabase } from '../scripts/seed.js';
+import { LIVE_SAMPLE_ID, seedSampleMatches } from '../scripts/sampleMatches.js';
 
 async function start() {
   await mongoose.connect(config.mongodbUri);
   await ensureIndexes();
   await seedDatabase();
+  await seedSampleMatches();
 
   const bus = createBus();
   let hub = null;
@@ -25,6 +27,7 @@ async function start() {
   hub = attachHub(server, { bus });
 
   await simulator.start('demo');
+  await simulator.start(LIVE_SAMPLE_ID);
 
   server.listen(config.port, () => {
     console.log(`Krikbuzz Live API listening on http://localhost:${config.port}`);

@@ -6,6 +6,7 @@
 import {
   applyBall,
   createInitialMatchState,
+  eligibleBowlers,
   extractScoreSnapshot,
 } from '@krikbuzz/shared/scoring.js';
 
@@ -34,30 +35,11 @@ export function selectBowler(inningsState, rng) {
     return inningsState.currentBowler;
   }
 
-  const players = inningsState.bowlingTeam?.players ?? [];
-  // Prefer specialist bowlers (bottom half of XI), fall back to full squad if needed
-  const preferred = players.length >= 6 ? players.slice(Math.max(0, players.length - 6)) : players;
-  const maxOversPerBowler = Math.max(1, Math.floor(inningsState.oversPerInnings / 5));
-  const maxLegalBalls = maxOversPerBowler * 6;
-
-  const isEligible = (name) => {
-    if (name === inningsState.lastOverBowler) return false;
-    const stats = inningsState.bowlers?.[name];
-    const bowled = stats?.legalBalls ?? 0;
-    return bowled < maxLegalBalls;
-  };
-
-  let candidates = preferred.filter(isEligible);
-  if (candidates.length === 0) {
-    candidates = players.filter(isEligible);
-  }
-  // Last-resort fallback for tiny test squads (e.g. 2 players with 10 overs)
-  if (candidates.length === 0) {
-    candidates = players.filter((name) => name !== inningsState.lastOverBowler);
-  }
-  if (candidates.length === 0) {
-    candidates = players;
-  }
+  const eligible = eligibleBowlers(inningsState);
+  // Prefer specialist bowlers (bottom half of XI), fall back to the full squad if needed
+  const specialists = (inningsState.bowlingTeam?.players ?? []).slice(-6);
+  const preferred = eligible.filter((name) => specialists.includes(name));
+  const candidates = preferred.length > 0 ? preferred : eligible;
 
   return pickFrom(candidates, rng);
 }
@@ -176,10 +158,20 @@ export function generateNextBall(matchState, rng = Math.random) {
     cycleRolledOver = true;
   }
 
-  const inningsNum = workingState.currentInnings;
-  const inningsState = workingState.innings[inningsNum];
+  const inningsState = workingState.innings[workingState.currentInnings];
   const bowler = selectBowler(inningsState, rng);
   const outcome = sampleOutcome(rng, inningsState);
+  const step = buildBall(workingState, { bowler, outcome });
+  return { ...step, events: { ...step.events, cycleRolledOver } };
+}
+
+/**
+ * Turn a delivery (simulated or entered by a scorer) into a full ball, the state after it
+ * and the events it causes.
+ */
+export function buildBall(workingState, { bowler, outcome }) {
+  const inningsNum = workingState.currentInnings;
+  const inningsState = workingState.innings[inningsNum];
 
   const over = inningsState.currentOver;
   const ballInOver = outcome.legal
@@ -225,7 +217,7 @@ export function generateNextBall(matchState, rng = Math.random) {
     ball,
     nextState,
     events: {
-      cycleRolledOver,
+      cycleRolledOver: false,
       overStarted,
       overEnded,
       inningsEnded,

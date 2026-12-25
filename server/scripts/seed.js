@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { config } from '../src/config.js';
 import { User } from '../src/models/User.js';
 import { Match } from '../src/models/Match.js';
+import { seedSampleMatches } from './sampleMatches.js';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -85,6 +86,7 @@ async function run() {
   await mongoose.connect(config.mongodbUri);
   try {
     const { admin, match } = await seedDatabase();
+    await seedSampleMatches();
     console.log(`Seed complete: admin=${admin.email} (${admin.role}), match=${match.matchId}`);
   } finally {
     await mongoose.disconnect();

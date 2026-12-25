@@ -26,6 +26,14 @@ function getRecentBallClass(badge) {
   return 'bg-paper text-ink';
 }
 
+/** What a connected fan is looking at: a finished match and an unstarted one are not "live". */
+function matchPhase(scorecard) {
+  if (scorecard?.completed) return 'FINISHED';
+  return scorecard?.innings?.[1]?.legalBalls === 0 && !scorecard.innings[1].startedOvers?.[1]
+    ? 'NOT STARTED'
+    : 'LIVE';
+}
+
 export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
   const activeInnNum = scorecard?.currentInnings ?? 1;
   const activeInn = scorecard?.innings?.[activeInnNum] ?? scorecard?.innings?.[1];
@@ -50,7 +58,7 @@ export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
           }`}
         >
           <span aria-hidden="true">●</span>
-          {isConnected ? 'LIVE' : 'RECONNECTING...'}
+          {isConnected ? matchPhase(scorecard) : 'RECONNECTING...'}
         </span>
         <span className="text-ink-soft">vs</span>
         <span className="font-bold text-ink">
@@ -97,7 +105,10 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
   const statusPill =
     connectionStatus === 'connected'
-      ? { label: 'LIVE', classes: 'bg-coral text-pen' }
+      ? {
+          label: matchPhase(scorecard),
+          classes: matchPhase(scorecard) === 'LIVE' ? 'bg-coral text-pen' : 'bg-sun text-pen',
+        }
       : connectionStatus === 'reconnecting'
         ? { label: 'RECONNECTING...', classes: 'bg-sun text-pen' }
         : { label: 'CONNECTING...', classes: 'bg-sky text-pen' };
@@ -164,7 +175,9 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
                   <p className="text-xs font-bold text-leaf-deep">{scorecard.result}</p>
                 ) : (
                   <p className="text-xs font-medium text-ink-soft uppercase">
-                    Innings {activeInnNum} in progress
+                    {matchPhase(scorecard) === 'NOT STARTED'
+                      ? 'Not started yet'
+                      : `Innings ${activeInnNum} in progress`}
                   </p>
                 )}
               </div>
