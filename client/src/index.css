@@ -42,7 +42,13 @@
 @layer base {
   :root {
     color-scheme: light;
+    --doodle-line: #2a2b45;
+    --doodle-pole: #2a2b45;
+    --doodle-icon-line: #2a2b45;
+    --doodle-icon-paper: #fffdf8;
     --doodle-white: #fffdf8;
+    --doodle-cloud: #fffdf8;
+    --doodle-stand: #fffdf8;
     --doodle-blob: #bfe2ff;
     --doodle-grass: #a5e6a0;
     --doodle-grass-line: #8bd687;
@@ -51,7 +57,10 @@
     --doodle-pattern: url("./assets/doodle-pattern.svg");
   }
 
-  /* Chalkboard: charcoal surfaces, chalk outlines, the same crayons. */
+  /*
+   * Chalkboard: charcoal surfaces with chalk borders and icons. Illustrations keep
+   * dark outlines and bright fills, lit like a night game.
+   */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --color-paper: #1b201f;
@@ -67,11 +76,16 @@
     --color-leaf-deep: #6be3c8;
     --color-sky-soft: #273b38;
     --color-sky-deep: #9fd4fc;
-    --doodle-white: #55625d;
-    --doodle-blob: #34524c;
-    --doodle-grass: #3f7350;
-    --doodle-grass-line: #4b835d;
-    --doodle-pitch: #a5875a;
+    --doodle-line: #0f1615;
+    --doodle-pole: #8a9b94;
+    --doodle-icon-line: #f2efe6;
+    --doodle-icon-paper: #55625d;
+    --doodle-cloud: #6f857e;
+    --doodle-stand: #50635d;
+    --doodle-blob: #3a625a;
+    --doodle-grass: #4f9463;
+    --doodle-grass-line: #5fa672;
+    --doodle-pitch: #cda86f;
     --doodle-lamp: #ffe9a8;
     --doodle-pattern: url("./assets/doodle-pattern-dark.svg");
   }
@@ -121,6 +135,14 @@
   }
 }
 
+/* Icons sitting on a solid crayon fill need the dark line in both themes. */
+.kb-btn:not(.bg-card),
+.bg-sun,
+.bg-leaf {
+  --doodle-icon-line: var(--color-pen);
+  --doodle-icon-paper: #fffdf8;
+}
+
 /* ---------- Doodle motion ---------- */
 
 .doodle {
@@ -150,26 +172,6 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: doodle-roll 14s linear infinite;
-}
-
-/* Batter: `transform-origin` values are in the drawing's own coordinates. */
-.batter-swing {
-  transform-origin: 262px 190px;
-  animation: batter-swing 4.5s infinite;
-}
-
-.batter-ball {
-  animation: batter-ball 4.5s infinite;
-}
-
-.batter-swoosh {
-  stroke-dasharray: 1;
-  animation: batter-swoosh 4.5s infinite;
-}
-
-.batter-head {
-  transform-origin: 252px 160px;
-  animation: batter-head 4.5s ease-in-out infinite;
 }
 
 /* Stadium shot: remounted per ball (keyed by seq), so it draws once and then rests. */
@@ -216,30 +218,6 @@
   from { transform: translateX(0) rotate(0); }
   50% { transform: translateX(170px) rotate(540deg); }
   to { transform: translateX(0) rotate(0); }
-}
-@keyframes batter-swing {
-  0%, 52% { transform: rotate(0); animation-timing-function: ease-in-out; }
-  72% { transform: rotate(-58deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
-  80% { transform: rotate(10deg); animation-timing-function: ease-out; }
-  90%, 100% { transform: rotate(0); }
-}
-@keyframes batter-ball {
-  0%, 62% { transform: translate(0, 0); opacity: 1; animation-timing-function: ease-in; }
-  63% { transform: translate(0, 0); opacity: 0; }
-  64% { transform: translate(110px, 170px); opacity: 0; }
-  65% { transform: translate(110px, 170px); opacity: 1; animation-timing-function: linear; }
-  79% { transform: translate(-14px, 40px); opacity: 1; animation-timing-function: ease-out; }
-  100% { transform: translate(0, 0); opacity: 1; }
-}
-@keyframes batter-swoosh {
-  0%, 60% { stroke-dashoffset: 0; opacity: 1; }
-  68%, 76% { stroke-dashoffset: 1; opacity: 0; }
-  77% { stroke-dashoffset: 1; opacity: 1; }
-  88%, 100% { stroke-dashoffset: 0; opacity: 1; }
-}
-@keyframes batter-head {
-  0%, 55%, 100% { transform: rotate(0); }
-  75% { transform: rotate(5deg); }
 }
 @keyframes shot-trail {
   from { stroke-dashoffset: 1; }

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { getHealth, getMatches, startSimulation } from '../lib/api.js';
 import RealMatches from '../components/RealMatches.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
-import { BatterDoodle, Cloud, Doodle, DoodleNote } from '../components/Doodles.jsx';
+import BatterDoodle from '../components/BatterDoodle.jsx';
+import { Cloud, Doodle, DoodleNote } from '../components/Doodles.jsx';
 
 export default function HomePage() {
   const { user, token } = useAuth();

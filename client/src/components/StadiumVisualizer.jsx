@@ -7,6 +7,7 @@ const VIEW_MODES = [
 ];
 
 const INK = 'var(--color-ink)';
+const LINE = 'var(--doodle-line)';
 const CRAYONS = ['#ff8374', '#ffc93c', '#3fd6b4', '#86c8fb'];
 
 // Three rows of spectators following the curve of the stands.
@@ -141,7 +142,8 @@ function getShotGeometry(ball) {
 export default function StadiumVisualizer({ latestBall }) {
   const [viewMode, setViewMode] = useState('tactical');
   const shot = getShotGeometry(latestBall);
-  const labelX = Math.max(158, Math.min(482, shot.endX));
+  const labelX = Math.max(150, Math.min(490, shot.endX));
+  const labelHalf = 12 + shot.label.length * 4;
   const labelY = Math.max(10, shot.endY - 27);
 
   const shotPath = `M 320 132 Q ${shot.ctrlX} ${shot.ctrlY} ${shot.endX} ${shot.endY}`;
@@ -156,7 +158,7 @@ export default function StadiumVisualizer({ latestBall }) {
         role="img"
         aria-label={latestBall ? `Stadium view: ${shot.label}` : 'Live cricket stadium view'}
         fill="none"
-        stroke={INK}
+        stroke={LINE}
         strokeWidth="2"
       >
         {/* Sky, sun and clouds */}
@@ -168,7 +170,7 @@ export default function StadiumVisualizer({ latestBall }) {
         {/* Night game: moon, stars and floodlight beams */}
         <g className="hidden dark:block">
           <path d="M50 2q-22 2-20 20 4 16 24 14-14-6-14-18 0-10 10-16z" fill="#ffe9a8" />
-          <path d="M250 2h.1M284 22h.1M372 6h.1M400 26h.1M88 44h.1M572 0h.1M600 34h.1" strokeWidth="4" />
+          <path d="M250 2h.1M284 22h.1M372 6h.1M400 26h.1M88 44h.1M572 0h.1M600 34h.1" stroke="#ffe9a8" strokeWidth="4" />
           <path
             d="M90 0L200 190 380 150 118 0zM522 0L260 150 440 190 550 0z"
             fill="#fff3cd"
@@ -176,14 +178,14 @@ export default function StadiumVisualizer({ latestBall }) {
             stroke="none"
           />
         </g>
-        <g className="doodle-drift" fill="var(--doodle-white)">
+        <g className="doodle-drift" fill="var(--doodle-cloud)">
           <path d="M150 40q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
           <path d="M486 34q-9 0-8-8 1-7 9-6 3-9 13-7 8 1 9 8 10-1 10 6 0 7-8 7z" />
         </g>
 
         {/* Stands, drawn as two tiers with a crayon crowd */}
         <g transform="translate(0 -20)">
-        <path d="M34 162Q28 92 60 82q260-62 520 0 32 10 26 80z" fill="var(--doodle-white)" />
+        <path d="M34 162Q28 92 60 82q260-62 520 0 32 10 26 80z" fill="var(--doodle-stand)" />
         <path d="M34 118Q320 30 606 118" />
         {CROWD.map((c) => (
           <circle key={c.id} cx={c.x} cy={c.y} r="3.4" fill={c.color} stroke="none" />
@@ -192,14 +194,14 @@ export default function StadiumVisualizer({ latestBall }) {
         {/* Floodlights with pennants */}
         {[104, 536].map((x) => (
           <g key={x}>
-            <path d={`M${x} 84V26`} strokeWidth="3" />
+            <path d={`M${x} 84V26`} stroke="var(--doodle-pole)" strokeWidth="3" />
             <path d={`M${x - 15} 10q15-3 30 0l-2 17q-13 2-26 0z`} fill="var(--doodle-lamp)" />
             <path d={`M${x - 7} 15h.1M${x + 7} 15h.1M${x - 7} 22h.1M${x + 7} 22h.1`} strokeWidth="4" />
           </g>
         ))}
         {[214, 320, 426].map((x, i) => (
           <g key={x}>
-            <path d={`M${x} ${i === 1 ? 54 : 60}v-28`} />
+            <path d={`M${x} ${i === 1 ? 54 : 60}v-28`} stroke="var(--doodle-pole)" />
             <path
               d={`M${x} ${i === 1 ? 26 : 32}q9-4 19 1-3 5 0 10-10-4-19 0z`}
               fill={i === 1 ? '#ffc93c' : '#ff8374'}
@@ -294,17 +296,17 @@ export default function StadiumVisualizer({ latestBall }) {
             <g transform={`translate(${labelX}, ${labelY})`}>
               <g className="shot-label">
                 <path
-                  d="M-72-17q72-4 144 0 4 14-1 29-71 4-142 0-5-14-1-29z"
-                  fill="var(--doodle-white)"
+                  d={`M${-labelHalf}-15q${labelHalf}-4 ${labelHalf * 2} 0 4 12-1 25-${labelHalf} 4-${labelHalf * 2 - 2} 0-5-12-1-25z`}
+                  fill="var(--color-card)"
                   stroke={shot.color}
                   strokeWidth="2.5"
                 />
                 <text
-                  y="3"
+                  y="2"
                   textAnchor="middle"
                   fill={INK}
                   stroke="none"
-                  fontSize="14"
+                  fontSize="13"
                   fontWeight="900"
                 >
                   {shot.label}
