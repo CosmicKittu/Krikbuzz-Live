@@ -1,25 +1,36 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMatchSocket } from '../hooks/useMatchSocket.js';
-import ScoreHeader from '../components/ScoreHeader.jsx';
+import ScoreHeader, { LiveScoreTicker } from '../components/ScoreHeader.jsx';
 import BallFeed from '../components/BallFeed.jsx';
 import ScorecardPanel from '../components/ScorecardPanel.jsx';
-import PredictionsPanel from '../components/PredictionsPanel.jsx';
+import PredictionsPanel, { InlinePredictionCard } from '../components/PredictionsPanel.jsx';
 import ChatPanel from '../components/ChatPanel.jsx';
 import AskPanel from '../components/AskPanel.jsx';
 
-const MOBILE_TABS = [
-  { id: 'feed', label: 'Feed' },
-  { id: 'scorecard', label: 'Scorecard' },
-  { id: 'predict', label: 'Predict' },
-  { id: 'chat', label: 'Chat' },
-  { id: 'ask', label: 'Ask AI' },
+const BOTTOM_TABS = [
+  { id: 'live', label: 'Live', icon: '●' },
+  { id: 'scorecard', label: 'Scorecard', icon: '▤' },
+  { id: 'predictions', label: 'Predictions', icon: '★' },
+  { id: 'chat', label: 'Chat', icon: '💬' },
+  { id: 'ask', label: 'Ask AI', icon: '✦' },
 ];
 
 export default function MatchPage() {
   const { id } = useParams();
-  const [activeTab, setActiveTab] = useState('feed');
-  const [desktopRightTab, setDesktopRightTab] = useState('predict');
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [mobileAskOpen, setMobileAskOpen] = useState(false);
+
+  const rawTab = searchParams.get('tab') || 'live';
+  const activeTab = ['live', 'scorecard', 'predictions', 'chat', 'ask'].includes(rawTab)
+    ? rawTab
+    : 'live';
+
+  function selectTab(tabId) {
+    setMobileAskOpen(false);
+    navigate(`/match/${encodeURIComponent(id)}?tab=${tabId}`, { replace: true });
+  }
 
   const {
     loading,
@@ -38,10 +49,10 @@ export default function MatchPage() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0e1a30] p-8 text-center">
-        <p className="text-sm font-semibold text-slate-200">Loading match {id}...</p>
+      <div className="kb-card rounded-2xl p-10 text-center">
+        <p className="text-sm font-bold text-white">Connecting to live match {id}...</p>
         <p className="mt-1 text-xs text-slate-400">
-          Fetching live scorecard, recent deliveries, leaderboard, and fan chat.
+          Hydrating scorecard, ball-by-ball feed, leaderboard, and fan chat.
         </p>
       </div>
     );
@@ -51,7 +62,7 @@ export default function MatchPage() {
     return (
       <div
         role="alert"
-        className="space-y-3 rounded-2xl border border-rose-500/40 bg-rose-950/40 p-6 text-center"
+        className="kb-card space-y-3 rounded-2xl border-rose-500/40 p-6 text-center"
       >
         <h1 className="text-lg font-bold text-white">Could not load match</h1>
         <p className="text-sm text-rose-200">{error}</p>
@@ -59,7 +70,7 @@ export default function MatchPage() {
           <button
             type="button"
             onClick={reload}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            className="rounded-lg bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2 text-xs font-bold text-slate-950"
           >
             Retry
           </button>
@@ -77,109 +88,158 @@ export default function MatchPage() {
   const cycle = match?.cycle ?? scorecard?.cycle ?? 1;
 
   return (
-    <div className="space-y-4">
-      <ScoreHeader
-        match={match}
-        scorecard={scorecard}
-        connectionStatus={connectionStatus}
-      />
-
+    <div>
       {/* Screen-reader live region for wickets & over ends only (not every ball) */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>
 
-      {/* Mobile tab navigation (360px phone first) */}
-      <nav
-        aria-label="Match sections"
-        className="grid grid-cols-5 gap-1 rounded-xl border border-slate-800 bg-[#0e1a30] p-1 lg:hidden"
-      >
-        {MOBILE_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            aria-pressed={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`rounded-lg px-1.5 py-2 text-[11px] font-bold transition ${
-              activeTab === tab.id
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
+      {/* Compact sticky score ticker when viewing Predictions / Scorecard / Chat / Ask */}
+      {activeTab !== 'live' && (
+        <LiveScoreTicker
+          match={match}
+          scorecard={scorecard}
+          connectionStatus={connectionStatus}
+        />
+      )}
 
-      {/* Mobile single-pane view */}
-      <div className="lg:hidden">
-        {activeTab === 'feed' && <BallFeed balls={balls} summaries={summaries} />}
-        {activeTab === 'scorecard' && <ScorecardPanel scorecard={scorecard} />}
-        {activeTab === 'predict' && (
-          <PredictionsPanel
-            matchId={id}
-            cycle={cycle}
-            openWindows={openWindows}
-            leaderboard={leaderboard}
-          />
-        )}
-        {activeTab === 'chat' && <ChatPanel matchId={id} messages={chatMessages} />}
-        {activeTab === 'ask' && <AskPanel matchId={id} />}
-      </div>
+      {/* VIEW 1: LIVE BROADCAST (Screen 2 on Desktop, Screen 3 on Mobile) */}
+      {activeTab === 'live' && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-4 lg:col-span-8">
+            <ScoreHeader
+              match={match}
+              scorecard={scorecard}
+              balls={balls}
+              connectionStatus={connectionStatus}
+            />
 
-      {/* Wide desktop broadcast multi-pane layout */}
-      <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-5">
-        <div className="space-y-5 lg:col-span-7">
-          <div className="space-y-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-              Live Ball-by-Ball
-            </h2>
+            {/* Inline Quick Prediction card on mobile (matching Screen 3) */}
+            <div className="lg:hidden">
+              <InlinePredictionCard
+                matchId={id}
+                cycle={cycle}
+                scorecard={scorecard}
+                openWindows={openWindows}
+                leaderboard={leaderboard}
+              />
+            </div>
+
             <BallFeed balls={balls} summaries={summaries} />
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-              Full Scorecard
-            </h2>
+          {/* Desktop Ask Krikbuzz AI persistent right sidebar (matching Screen 2) */}
+          <aside className="hidden lg:sticky lg:top-[68px] lg:col-span-4 lg:block">
+            <AskPanel matchId={id} scorecard={scorecard} />
+          </aside>
+        </div>
+      )}
+
+      {/* VIEW 2: PREDICTIONS & LEADERBOARD DASHBOARD (Screen 1) */}
+      {activeTab === 'predictions' && (
+        <PredictionsPanel
+          matchId={id}
+          cycle={cycle}
+          scorecard={scorecard}
+          openWindows={openWindows}
+          leaderboard={leaderboard}
+        />
+      )}
+
+      {/* VIEW 3: FULL SCORECARD */}
+      {activeTab === 'scorecard' && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8">
             <ScorecardPanel scorecard={scorecard} />
           </div>
+          <aside className="hidden lg:sticky lg:top-[116px] lg:col-span-4 lg:block">
+            <AskPanel matchId={id} scorecard={scorecard} />
+          </aside>
         </div>
+      )}
 
-        <aside className="sticky top-[195px] space-y-4 lg:col-span-5">
-          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0e1a30] p-1">
-            {[
-              { id: 'predict', label: 'Predict & Board' },
-              { id: 'chat', label: 'Fan Chat' },
-              { id: 'ask', label: 'Ask Match' },
-            ].map((tab) => (
+      {/* VIEW 4: FAN CHAT */}
+      {activeTab === 'chat' && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8">
+            <ChatPanel matchId={id} messages={chatMessages} />
+          </div>
+          <aside className="hidden lg:sticky lg:top-[116px] lg:col-span-4 lg:block">
+            <AskPanel matchId={id} scorecard={scorecard} />
+          </aside>
+        </div>
+      )}
+
+      {/* VIEW 5: ASK AI FULL TAB (mobile direct tab) */}
+      {activeTab === 'ask' && (
+        <div className="mx-auto max-w-2xl">
+          <AskPanel matchId={id} scorecard={scorecard} />
+        </div>
+      )}
+
+      {/* Floating Ask AI FAB button on Mobile Live view (matching Screen 3) */}
+      {activeTab === 'live' && !mobileAskOpen && (
+        <button
+          type="button"
+          onClick={() => setMobileAskOpen(true)}
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/35 hover:brightness-110 lg:hidden"
+        >
+          <span aria-hidden="true">✦</span>
+          Ask AI
+        </button>
+      )}
+
+      {/* Mobile Ask AI Drawer Sheet */}
+      {mobileAskOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-slate-950/80 p-2 backdrop-blur-sm lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ask Krikbuzz AI"
+        >
+          <div className="max-h-[85vh] w-full overflow-y-auto">
+            <AskPanel
+              matchId={id}
+              scorecard={scorecard}
+              onClose={() => setMobileAskOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Fixed Mobile Bottom Navigation Bar (matching Screen 3) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-800/90 bg-[#081020]/95 backdrop-blur-md lg:hidden"
+      >
+        <div className="grid grid-cols-5 px-1 py-1.5">
+          {BOTTOM_TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
               <button
                 key={tab.id}
                 type="button"
-                aria-pressed={desktopRightTab === tab.id}
-                onClick={() => setDesktopRightTab(tab.id)}
-                className={`rounded-lg px-2 py-2 text-xs font-bold transition ${
-                  desktopRightTab === tab.id
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                aria-current={active ? 'page' : undefined}
+                onClick={() => selectTab(tab.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-bold transition ${
+                  active ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {tab.label}
+                <span aria-hidden="true" className="text-sm leading-none">
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1 w-1 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"
+                  />
+                )}
               </button>
-            ))}
-          </div>
-
-          {desktopRightTab === 'predict' && (
-            <PredictionsPanel
-              matchId={id}
-              cycle={cycle}
-              openWindows={openWindows}
-              leaderboard={leaderboard}
-            />
-          )}
-          {desktopRightTab === 'chat' && <ChatPanel matchId={id} messages={chatMessages} />}
-          {desktopRightTab === 'ask' && <AskPanel matchId={id} />}
-        </aside>
-      </div>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
