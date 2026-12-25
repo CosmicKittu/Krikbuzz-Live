@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WICKETS_ALLOWED, eligibleBowlers, formatBallBadge } from '@krikbuzz/shared/scoring.js';
-import { recordBall, startSimulation, stopSimulation } from '../lib/api.js';
+import { recordBall, startSimulation, stopSimulation, undoBall } from '../lib/api.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useMatchSocket } from '../hooks/useMatchSocket.js';
 import { DoodleNote } from './Doodles.jsx';
@@ -41,6 +41,7 @@ export default function ScoringPad({ matchId, simulating, onChanged }) {
   const [wicket, setWicket] = useState(NO_WICKET);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState(null);
+  const [undoSeq, setUndoSeq] = useState(null);
 
   if (loading) return <DoodleNote loading>Loading match...</DoodleNote>;
   if (error || !scorecard) {
@@ -50,6 +51,7 @@ export default function ScoringPad({ matchId, simulating, onChanged }) {
   const innings = scorecard.innings[scorecard.currentInnings];
   const bowlers = eligibleBowlers(innings);
   const bowler = bowlers.includes(bowlerChoice) ? bowlerChoice : bowlers.length === 1 ? bowlers[0] : '';
+  const lastBall = balls.at(-1);
   const isWicket = wicket.kind !== '';
   const isRunOut = wicket.kind === 'runout';
   const fielderMissing = ['caught', 'stumped'].includes(wicket.kind) && !wicket.fielder;
@@ -89,6 +91,13 @@ export default function ScoringPad({ matchId, simulating, onChanged }) {
       setType('none');
       setWicket(NO_WICKET);
     }
+  }
+
+  function undoLast() {
+    run(async () => {
+      await undoBall(matchId, undoSeq, token);
+      onChanged();
+    }).then(() => setUndoSeq(null));
   }
 
   function toggleAutoPlay() {
@@ -136,10 +145,39 @@ export default function ScoringPad({ matchId, simulating, onChanged }) {
             {batter(innings.nonStriker)}
           </p>
         )}
-        {balls.length > 0 && (
-          <p className="mt-1 text-sm text-ink-soft tabular-nums">
-            Last balls: {balls.slice(-6).map(formatBallBadge).join(' · ')}
-          </p>
+        {lastBall && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft tabular-nums">
+            <p>Last balls: {balls.slice(-6).map(formatBallBadge).join(' · ')}</p>
+            {!simulating &&
+              (undoSeq === lastBall.seq ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={undoLast}
+                    className="border-2 border-coral-deep px-2 py-1 font-bold text-coral-deep hover:bg-coral-soft disabled:opacity-50"
+                  >
+                    Remove the {formatBallBadge(lastBall)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUndoSeq(null)}
+                    className="py-1 font-bold text-sky-deep underline-offset-4 hover:underline"
+                  >
+                    Keep it
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setUndoSeq(lastBall.seq)}
+                  className="py-1 font-bold text-sky-deep underline-offset-4 hover:underline"
+                >
+                  Undo last ball
+                </button>
+              ))}
+          </div>
         )}
       </div>
 
@@ -280,8 +318,7 @@ export default function ScoringPad({ matchId, simulating, onChanged }) {
           )}
 
           <p className="text-sm text-ink-soft">
-            Check before you tap: a saved ball goes straight to fans and cannot be undone. Only
-            testing?{' '}
+            Saved balls go straight to fans. Only testing?{' '}
             <button
               type="button"
               disabled={saving}

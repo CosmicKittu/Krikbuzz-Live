@@ -149,6 +149,11 @@ export async function scoreOverPredictions({ matchId, cycle, innings, over }) {
   };
 }
 
+/** Mark an over's predictions as not scored yet, after one of its balls was undone. */
+export async function clearOverPoints({ matchId, cycle, innings, over }) {
+  await Prediction.updateMany({ matchId, cycle, innings, over }, { $set: { points: null } });
+}
+
 /**
  * Sum prediction points for the CURRENT cycle only, highest first.
  */

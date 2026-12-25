@@ -90,6 +90,7 @@ Never commit `.env` or any key. The server must start and work without `LLM_API_
 | `POST /api/matches/:id/ask` `{question}` | fan | `{ answer }` **[contract]** |
 | `GET /api/real-matches` | none | `{ available, stale, updatedAt, matches }`: real fixtures and results, two days either side of today **[decision]** |
 | `POST /api/matches/:id/simulate` | admin | 401 without a token, 403 for a fan **[contract]** |
+| `DELETE /api/matches/:id/balls/:seq` | admin | `{ removedSeq }`; undoes the latest ball, 409 if `seq` is not the latest **[decision]** |
 | `DELETE /api/matches/:id/simulate` | admin | Stops the simulator **[decision]** |
 
 Rules:
@@ -110,6 +111,7 @@ Every message is JSON with a `type`:
 | type | Payload |
 |---|---|
 | `ball` | The full ball, with integer `seq` **[contract]** |
+| `ball_removed` | `{ ballSeq }`, a ball undone by the scorer **[decision]** |
 | `commentary` | `{ ballSeq, text }` |
 | `chat` | `{ id, name, text, createdAt }` |
 | `leaderboard` | `{ leaderboard }` |
@@ -121,7 +123,7 @@ Only `ball` messages carry a field called `seq`, so nothing else can be mistaken
 ## 6. Data model
 
 - **User**: `email` (unique, lowercased), `passwordHash`, `name`, `role` (`fan` or `admin`)
-- **Match**: `matchId` (unique), `teams` with players, `status`, `oversPerInnings`, `cycle`, `lastSeq`
+- **Match**: `matchId` (unique), `teams` with players, `status`, `oversPerInnings`, `cycle`, `lastSeq`, `removedSeqs`
 - **Ball**: `matchId`, `seq`, `cycle`, `innings`, `over`, `ballInOver`, `legal`, `striker`, `nonStriker`, `bowler`, `runsBat`, `extras: { type, runs }`, `wicket: { kind, playerOut, fielder } | null`, `score` (snapshot after this ball), `commentary`, `ts`
 - **Prediction**: `matchId`, `cycle`, `innings`, `over`, `userId`, `bucket`, `points` (null until scored), `createdAt`
 - **ChatMessage**: `matchId`, `userId`, `name`, `text`, `createdAt`
@@ -175,7 +177,9 @@ Save before broadcasting: a fan must never see a ball that replay cannot return.
 
 The brief requires a ball at least every 3 seconds. This applies between overs, innings and cycles too, so there are no pauses. The default of 2500 ms leaves margin; do not raise the default or a deployed value to 3000. `BALL_INTERVAL_MS` accepts up to 60000 so a developer can watch the demo at a calmer pace locally. **[decision]** Only one simulator may run per match (with Redis, use a lock that expires). On startup, rebuild state from stored balls and continue from `lastSeq`.
 
-**Hand scoring [decision].** The admin dashboard (`/admin`) scores a match through `simulator.recordBall`, which shares the simulator's save, broadcast and side-effect path. `services/scoringService.js` checks the delivery against the current state; the server decides who is on strike, never the client. A match is scored by hand or by the simulator, not both at once. Hand-scored matches end as `completed`; only simulated ones loop. Saved balls cannot be undone, because `seq` has already reached fans.
+**Hand scoring [decision].** The admin dashboard (`/admin`) scores a match through `simulator.recordBall`, which shares the simulator's save, broadcast and side-effect path. `services/scoringService.js` checks the delivery against the current state; the server decides who is on strike, never the client. A match is scored by hand or by the simulator, not both at once. Hand-scored matches end as `completed`; only simulated ones loop. 
+
+**Undo [decision].** Only the latest ball of the current cycle can be undone, and undo can be repeated. The ball is deleted but its `seq` is **never reused**, so a hand-scored match can have gaps in `seq`. Fans get `ball_removed` and reload the snapshot. `Match.removedSeqs` keeps the last 50, and the hub sends those at or below `since` on connect, so a fan who was offline is corrected too; clients ignore any they do not hold. The over's prediction points are cleared and scored again when the over ends again.
 
 **Sample matches [decision].** `scripts/sampleMatches.js` adds one finished, one live and one upcoming match (`sample-*`) with invented teams and players. Existing ones are never overwritten. Only `demo` and `sample-live` start on boot.
 

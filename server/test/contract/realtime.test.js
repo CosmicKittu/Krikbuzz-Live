@@ -154,6 +154,33 @@ describe('Realtime WebSocket hub & reconnect replay', () => {
     ws2.close();
   });
 
+  it('tells connected and returning fans when a ball was undone', async () => {
+    for (let i = 0; i < 3; i++) await simulator.tickOnce('demo');
+    const watch = async (since) => {
+      const seen = [];
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/ws?matchId=demo&since=${since}`);
+      ws.on('message', (data) => {
+        const msg = JSON.parse(data.toString());
+        if (msg.type === 'ball') seen.push(msg.seq);
+        if (msg.type === 'ball_removed') seen.push(`-${msg.ballSeq}`);
+      });
+      await new Promise((resolve) => ws.once('open', resolve));
+      return { seen, ws };
+    };
+
+    const online = await watch(3);
+    await simulator.undoLastBall('demo', 3);
+    await simulator.tickOnce('demo');
+    await expect.poll(() => online.seen).toEqual(['-3', 4]);
+
+    // Held ball 3 while offline / never saw it
+    const heldIt = await watch(3);
+    const missedIt = await watch(2);
+    await expect.poll(() => heldIt.seen).toEqual(['-3', 4]);
+    await expect.poll(() => missedIt.seen).toEqual([4]);
+    for (const { ws } of [online, heldIt, missedIt]) ws.close();
+  });
+
   it('broadcasts approved chat messages over WebSocket and never broadcasts moderated ones', async () => {
     const signup = await request(app).post('/api/auth/signup').send({
       email: 'wsfan@example.com',

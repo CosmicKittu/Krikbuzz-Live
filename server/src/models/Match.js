@@ -105,6 +105,8 @@ const matchSchema = new mongoose.Schema(
       min: 0,
       validate: nonNegativeIntValidator,
     },
+    /** Balls a scorer has undone, newest last, so fans who were offline can be told. */
+    removedSeqs: { type: [Number], default: [] },
   },
   { timestamps: true }
 );

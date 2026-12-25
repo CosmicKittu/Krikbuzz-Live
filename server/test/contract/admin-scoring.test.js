@@ -136,6 +136,65 @@ describe('Admin: creating and scoring matches', () => {
     expect(await Ball.countDocuments({ matchId: 'alp-vs-bet' })).toBe(7);
   });
 
+  it('undoes the latest ball without reusing its number', async () => {
+    await post('', newMatch());
+    const undo = (seq, token = admin) =>
+      request(app).delete(`/api/matches/alp-vs-bet/balls/${seq}`).set('Authorization', token);
+    const snapshot = async () => (await request(app).get('/api/matches/alp-vs-bet')).body;
+
+    await ball({ runs: 4 });
+    const before = (await snapshot()).scorecard.innings[1];
+    await ball({ wicket: { kind: 'caught', fielder: 'B 3' } });
+    expect((await undo(2, fan)).status).toBe(403);
+    expect((await undo(1)).body.error.code).toBe('NOT_LAST_BALL');
+    expect((await undo(2)).body).toEqual({ removedSeq: 2 });
+    expect((await undo(2)).body.error.code).toBe('NOT_LAST_BALL');
+    expect((await snapshot()).scorecard.innings[1]).toEqual(before);
+    expect((await ball({ runs: 1 })).body.ball.seq).toBe(3);
+
+    // A ball that finished the match: undo reopens it. Then all the way back to the start.
+    for (let i = 0; i < 4; i++) await ball({});
+    expect((await ball({ bowler: 'A 11', runs: 6 })).body.completed).toBe(true);
+    const finished = await snapshot();
+    expect(finished.match.status).toBe('completed');
+    await undo(finished.lastSeq);
+    expect(await snapshot()).toMatchObject({
+      match: { status: 'live' },
+      lastSeq: finished.lastSeq,
+      scorecard: { completed: false, result: null },
+    });
+    for (const b of (await snapshot()).balls.reverse()) expect((await undo(b.seq)).status).toBe(200);
+    expect((await snapshot()).match.status).toBe('scheduled');
+    expect((await undo(1)).status).toBe(409);
+  });
+
+  it('takes back prediction points when the ball that ended the over is undone', async () => {
+    await post('', newMatch({ oversPerInnings: 5 }));
+    await ball({ runs: 1 });
+    const pick = await post('/alp-vs-bet/predictions', { innings: 1, over: 2, bucket: '0-5' }, fan);
+    expect(pick.status).toBe(201);
+    for (let i = 0; i < 5; i++) await ball({});
+    let last;
+    for (let i = 0; i < 6; i++) last = await ball({ bowler: 'B 10' });
+
+    const points = async () =>
+      (await request(app).get('/api/matches/alp-vs-bet/leaderboard')).body.leaderboard[0]?.points;
+    await expect.poll(points).toBe(10);
+    await request(app)
+      .delete(`/api/matches/alp-vs-bet/balls/${last.body.ball.seq}`)
+      .set('Authorization', admin);
+    expect(await points()).toBeUndefined();
+    await ball({ bowler: 'B 10', runs: 6 });
+    await expect.poll(points).toBe(3);
+  });
+
+  it('refuses to undo while auto-play is on', async () => {
+    await simulator.tickOnce('demo');
+    await post('/demo/simulate', {});
+    const res = await request(app).delete('/api/matches/demo/balls/1').set('Authorization', admin);
+    expect(res.body.error.code).toBe('SIMULATOR_RUNNING');
+  });
+
   it('keeps hand scoring and auto-play apart', async () => {
     await post('', newMatch());
     await post('/alp-vs-bet/simulate', {});

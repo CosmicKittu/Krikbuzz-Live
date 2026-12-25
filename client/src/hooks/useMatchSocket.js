@@ -42,12 +42,14 @@ export function useMatchSocket(matchId) {
   const [socketEpoch, setSocketEpoch] = useState(0);
 
   const lastSeqRef = useRef(0);
+  const heldSeqsRef = useRef(new Set());
   const gapFillingRef = useRef(false);
   const attemptRef = useRef(0);
 
-  const loadSnapshot = useCallback(async () => {
+  /** `quiet` keeps the page on screen while the fresh copy loads. */
+  const loadSnapshot = useCallback(async ({ quiet = false } = {}) => {
     if (!matchId) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const [snap, lb, chat] = await Promise.all([
@@ -57,10 +59,12 @@ export function useMatchSocket(matchId) {
       ]);
 
       lastSeqRef.current = snap.lastSeq ?? 0;
+      heldSeqsRef.current = new Set((snap.balls ?? []).map((b) => b.seq));
       setMatch(snap.match);
       setScorecard(snap.scorecard);
       setBalls((snap.balls ?? []).slice(-MAX_FEED_BALLS));
       setOpenWindows(snap.openWindows ?? getOpenPredictionWindows(snap.scorecard));
+      setSummaries((prev) => prev.filter((s) => snap.scorecard.innings?.[s.innings]?.completed));
       setLeaderboard(lb.leaderboard ?? []);
       setChatMessages(chat.messages ?? []);
       setLoading(false);
@@ -80,6 +84,7 @@ export function useMatchSocket(matchId) {
     if (ball.seq <= lastSeqRef.current) return;
 
     lastSeqRef.current = ball.seq;
+    heldSeqsRef.current.add(ball.seq);
 
     setScorecard((prev) => {
       if (!prev) return prev;
@@ -178,6 +183,14 @@ export function useMatchSocket(matchId) {
             applyIncomingBall(msg);
             break;
           }
+          case 'ball_removed': {
+            // A scorer undid this ball. Balls cannot be un-applied, so start from a fresh copy.
+            if (heldSeqsRef.current.delete(msg.ballSeq)) {
+              setAnnouncement('The last ball was removed by the scorer.');
+              loadSnapshot({ quiet: true });
+            }
+            break;
+          }
           case 'commentary': {
             setBalls((prev) =>
               prev.map((b) => (b.seq === msg.ballSeq ? { ...b, commentary: msg.text } : b))
@@ -234,12 +247,12 @@ export function useMatchSocket(matchId) {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [matchId, socketEpoch, applyIncomingBall, fillGap]);
+  }, [matchId, socketEpoch, applyIncomingBall, fillGap, loadSnapshot]);
 
   return {
     loading,
     error,
-    reload: loadSnapshot,
+    reload: () => loadSnapshot(),
     connectionStatus,
     match,
     scorecard,

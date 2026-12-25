@@ -111,6 +111,13 @@ export function recordBall(matchId, delivery, token) {
   });
 }
 
+export function undoBall(matchId, seq, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/balls/${seq}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 export function stopSimulation(matchId, token) {
   return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
     method: 'DELETE',

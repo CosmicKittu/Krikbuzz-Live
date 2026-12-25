@@ -54,6 +54,8 @@ const askBody = z.object({
   question: z.string().trim().min(1, 'Question cannot be empty').max(300, 'Question must be 300 characters or fewer'),
 });
 
+const ballParams = matchIdParams.extend({ seq: z.coerce.number().int().min(1) });
+
 const teamBody = z.object({
   name: z.string().trim().min(1).max(60),
   shortName: z.string().trim().min(2).max(4).transform((s) => s.toUpperCase()),
@@ -122,6 +124,20 @@ export function createMatchesRouter({ bus, simulator }) {
     async (req, res, next) => {
       try {
         res.status(201).json(await simulator.recordBall(req.params.id, req.body));
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.delete(
+    '/:id/balls/:seq',
+    auth,
+    requireAdmin,
+    validate({ params: ballParams }),
+    async (req, res, next) => {
+      try {
+        res.json(await simulator.undoLastBall(req.params.id, req.params.seq));
       } catch (err) {
         next(err);
       }

@@ -5,12 +5,13 @@ import { Match } from '../models/Match.js';
 import { generateCommentary } from '../ai/commentary.js';
 import { generateInningsSummary } from '../ai/summary.js';
 import { getMatchOrThrow, pruneOldCycles, serializeBall } from '../services/matchService.js';
-import { getLeaderboard, scoreOverPredictions } from '../services/predictionService.js';
+import { clearOverPoints, getLeaderboard, scoreOverPredictions } from '../services/predictionService.js';
 import { AppError } from '../errors.js';
 import { validateDelivery } from '../services/scoringService.js';
 import { buildBall, createSeededRng, generateNextBall } from './engine.js';
 
 const DUPLICATE_KEY = 11000;
+const MAX_REMOVED_SEQS = 50;
 
 /**
  * Match simulator timer and persistence runner.
@@ -26,7 +27,9 @@ export function createSimulatorRunner({
   /** @type {Map<string, { running: boolean, timer: ReturnType<typeof setTimeout> | null, state: object, allPlayers: string[], rng: () => number, inTick: boolean }>} */
   const runners = new Map();
 
-  async function runAsyncSideEffects({ matchId, savedBall, nextState, events, allPlayers }) {
+  /** Fire-and-forget work after a ball. Returns the scoring promise so an undo can wait for it. */
+  function runAsyncSideEffects({ matchId, savedBall, nextState, events, allPlayers }) {
+    let scoring = Promise.resolve();
     // 1. Commentary (never awaited on ball path; uses LLM only while fans are connected)
     Promise.resolve()
       .then(async () => {
@@ -59,7 +62,7 @@ export function createSimulatorRunner({
 
     // 3. Prediction scoring + leaderboard broadcast on over end or innings end
     if (events.overEnded) {
-      Promise.resolve()
+      scoring = Promise.resolve()
         .then(async () => {
           await scoreOverPredictions({
             matchId,
@@ -87,6 +90,8 @@ export function createSimulatorRunner({
               innings: savedBall.innings,
               inningsState: completedInnings,
             });
+            // The ball that ended the innings may have been undone meanwhile.
+            if (!(await Ball.exists({ matchId, seq: savedBall.seq }))) return;
             bus?.publish(matchId, {
               type: 'innings_summary',
               ...summary,
@@ -108,6 +113,8 @@ export function createSimulatorRunner({
         }
       });
     }
+
+    return scoring;
   }
 
   async function initState(matchId) {
@@ -154,7 +161,7 @@ export function createSimulatorRunner({
       bus?.publish(matchId, { type: 'ball', ...savedBall });
 
       // Step 5: Start commentary, scoring, summaries, pruning without awaiting
-      runAsyncSideEffects({
+      entry.scoring = runAsyncSideEffects({
         matchId,
         savedBall,
         nextState,
@@ -166,6 +173,29 @@ export function createSimulatorRunner({
     } finally {
       entry.inTick = false;
     }
+  }
+
+  /** The entry for a match that is scored by hand; refuses while the simulator is running. */
+  async function getIdleEntry(matchId) {
+    if (!runners.has(matchId)) {
+      const { state, allPlayers } = await initState(matchId);
+      // Another request may have loaded it meanwhile; both must share one entry.
+      if (!runners.has(matchId)) {
+        runners.set(matchId, {
+          running: false,
+          timer: null,
+          state,
+          allPlayers,
+          rng: createSeededRng(seed),
+          inTick: false,
+        });
+      }
+    }
+    const entry = runners.get(matchId);
+    if (entry.running) {
+      throw new AppError(409, 'SIMULATOR_RUNNING', 'Stop auto-play before scoring by hand');
+    }
+    return entry;
   }
 
   function scheduleNext(matchId, entry) {
@@ -237,27 +267,7 @@ export function createSimulatorRunner({
 
     /** Record one ball entered by a human scorer, through the same path as simulated balls. */
     async recordBall(matchId, delivery) {
-      let entry = runners.get(matchId);
-      if (entry?.running) {
-        throw new AppError(409, 'SIMULATOR_RUNNING', 'Stop auto-play before scoring by hand');
-      }
-      if (!entry) {
-        const { state, allPlayers } = await initState(matchId);
-        // Another request may have loaded it meanwhile; both must share one entry.
-        entry = runners.get(matchId) ?? {
-          running: false,
-          timer: null,
-          state,
-          allPlayers,
-          rng: createSeededRng(seed),
-          inTick: false,
-        };
-        if (entry.running) {
-          throw new AppError(409, 'SIMULATOR_RUNNING', 'Stop auto-play before scoring by hand');
-        }
-        runners.set(matchId, entry);
-      }
-
+      const entry = await getIdleEntry(matchId);
       const step = validateDelivery(entry.state, delivery);
       try {
         const ball = await executeTick(matchId, entry, (e) => buildBall(e.state, step), {
@@ -276,12 +286,54 @@ export function createSimulatorRunner({
       }
     },
 
+    /**
+     * Remove the latest ball. `seq` must name it, so a double tap cannot remove two.
+     * The number is never reused: the next ball takes the one after it.
+     */
+    async undoLastBall(matchId, seq) {
+      const entry = await getIdleEntry(matchId);
+      if (entry.inTick) {
+        throw new AppError(409, 'BALL_IN_PROGRESS', 'The previous ball is still being saved');
+      }
+      entry.inTick = true;
+      try {
+        await entry.scoring;
+        const { cycle } = await getMatchOrThrow(matchId);
+        const [last, previous] = await Ball.find({ matchId, cycle }).sort({ seq: -1 }).limit(2).lean();
+        if (last?.seq !== seq) {
+          throw new AppError(409, 'NOT_LAST_BALL', 'Only the latest ball can be undone');
+        }
+
+        await Ball.deleteOne({ matchId, seq });
+        await Match.updateOne(
+          { matchId },
+          {
+            $set: { status: previous ? 'live' : 'scheduled' },
+            $max: { lastSeq: seq },
+            $push: { removedSeqs: { $each: [seq], $slice: -MAX_REMOVED_SEQS } },
+          }
+        );
+        // If this ball ended the over, its predictions are scored again when the over ends again.
+        await clearOverPoints({ matchId, cycle, innings: last.innings, over: last.over });
+
+        bus?.publish(matchId, { type: 'ball_removed', ballSeq: seq });
+        const { leaderboard } = await getLeaderboard(matchId);
+        bus?.publish(matchId, { type: 'leaderboard', leaderboard });
+        return { removedSeq: seq };
+      } finally {
+        entry.inTick = false;
+        // Whatever happened, the next ball starts from what is stored.
+        runners.delete(matchId);
+      }
+    },
+
     stop(matchId) {
       const entry = runners.get(matchId);
       if (!entry) return;
       entry.running = false;
       if (entry.timer) clearTimeout(entry.timer);
-      runners.delete(matchId);
+      // Keep it while a ball is being saved, so hand scoring waits for that ball.
+      if (!entry.inTick) runners.delete(matchId);
     },
 
     stopAll() {

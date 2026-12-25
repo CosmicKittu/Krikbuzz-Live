@@ -1,5 +1,6 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { Ball } from '../models/Ball.js';
+import { Match } from '../models/Match.js';
 import { serializeBall } from '../services/matchService.js';
 
 const HEARTBEAT_MS = 30_000;
@@ -118,9 +119,18 @@ export function attachHub(server, { bus } = {}) {
     // 3. Flush private queue, skipping any ball seq already sent.
     // 4. Switch client to live mode.
     try {
-      const missedBalls = await Ball.find({ matchId, seq: { $gt: since } })
-        .sort({ seq: 1 })
-        .lean();
+      const [missedBalls, match] = await Promise.all([
+        Ball.find({ matchId, seq: { $gt: since } })
+          .sort({ seq: 1 })
+          .lean(),
+        Match.findOne({ matchId }).select({ removedSeqs: 1 }).lean(),
+      ]);
+
+      // Balls the client may still hold that a scorer has undone since.
+      for (const ballSeq of match?.removedSeqs ?? []) {
+        if (ballSeq > since) continue;
+        if (!sendSafe(ws, JSON.stringify({ type: 'ball_removed', ballSeq }))) return;
+      }
 
       let highestSentSeq = since;
       for (const doc of missedBalls) {
