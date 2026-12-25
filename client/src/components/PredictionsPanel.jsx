@@ -134,7 +134,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
                   onClick={() => handlePick(bucket)}
                   className={`rounded-none border px-2 py-2.5 text-center transition ${
                     picked
-                      ? 'border-sky-400 bg-sky-500/20 text-white shadow-[0_0_16px_rgba(56,189,248,0.28)]'
+                      ? 'border-sky-400 bg-sky-950/60 text-white'
                       : 'border-slate-700/80 bg-[#0a1426] text-slate-200 hover:border-sky-500/60 disabled:opacity-50'
                   }`}
                 >
@@ -386,7 +386,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                         onClick={() => handlePick(primaryWindow, bucket)}
                         className={`group rounded-none border p-3.5 text-left transition ${
                           picked
-                            ? 'border-sky-400 bg-sky-500/15 shadow-[0_0_20px_rgba(56,189,248,0.28)]'
+                            ? 'border-sky-400 bg-sky-950/60'
                             : 'border-slate-700/80 bg-[#0b1528] hover:border-sky-500/60 hover:bg-[#10203a] disabled:cursor-not-allowed disabled:opacity-55'
                         }`}
                       >
@@ -474,7 +474,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
+                  className="rounded-none bg-emerald-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-emerald-400"
                 >
                   Sign In
                 </button>
@@ -598,7 +598,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                       key={entry.userId}
                       className={`flex items-center justify-between gap-2 rounded-none px-2.5 py-2.5 ${
                         isYou
-                          ? 'border border-sky-400/50 bg-sky-500/15 shadow-[0_0_16px_rgba(56,189,248,0.18)]'
+                          ? 'border border-sky-400 bg-sky-950/50'
                           : ''
                       }`}
                     >

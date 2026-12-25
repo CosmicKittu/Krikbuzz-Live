@@ -4,12 +4,12 @@ import StadiumVisualizer from './StadiumVisualizer.jsx';
 function TeamCrest({ shortName, variant = 'primary' }) {
   const styles =
     variant === 'primary'
-      ? 'from-sky-500 to-blue-700 border-sky-300/60 text-white'
-      : 'from-amber-400 to-orange-600 border-amber-200/60 text-slate-950';
+      ? 'bg-blue-600 border-blue-400 text-white'
+      : 'bg-amber-500 border-amber-300 text-slate-950';
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-2 bg-gradient-to-br text-xs font-black tracking-tight shadow-md sm:h-11 sm:w-11 sm:text-sm ${styles}`}
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border text-xs font-black tracking-tight sm:h-11 sm:w-11 sm:text-sm ${styles}`}
     >
       {(shortName || 'TM').slice(0, 3)}
     </span>
@@ -97,7 +97,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
   const statusPill =
     connectionStatus === 'connected'
-      ? { label: 'LIVE', classes: 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.55)]' }
+      ? { label: 'LIVE', classes: 'bg-rose-600 text-white' }
       : connectionStatus === 'reconnecting'
         ? { label: 'RECONNECTING...', classes: 'bg-amber-500 text-slate-950' }
         : { label: 'CONNECTING...', classes: 'bg-sky-500 text-slate-950' };
@@ -258,7 +258,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
           {/* Latest ball golden highlight banner matching mockup */}
           {latestBall && (
-            <div className="rounded-none border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent px-3.5 py-2.5 text-xs sm:text-sm">
+            <div className="rounded-none border border-amber-500/70 bg-amber-950/35 px-3.5 py-2.5 text-xs sm:text-sm">
               <span className="font-extrabold tabular-nums text-amber-300">
                 {Math.max(0, latestBall.over - 1)}.{latestBall.ballInOver}
               </span>

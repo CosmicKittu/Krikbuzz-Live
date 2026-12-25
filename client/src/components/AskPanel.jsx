@@ -87,7 +87,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         {/* LIVE MATCH SUMMARY telemetry card */}
-        <div className="rounded-none border border-indigo-400/35 bg-gradient-to-br from-[#132544] via-[#101e3a] to-[#0b1529] p-3.5">
+        <div className="rounded-none border border-slate-700 bg-[#0a1322] p-3.5">
           <p className="text-[10px] font-extrabold tracking-widest text-emerald-300 uppercase">
             Live Match Summary
           </p>
@@ -197,7 +197,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
               type="submit"
               disabled={asking || question.trim().length === 0}
               aria-label="Send question"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110 disabled:opacity-50"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-emerald-500 text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
             >
               {asking ? (
                 <span className="text-[10px] font-black">...</span>
@@ -214,7 +214,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             <button
               type="button"
               onClick={openAuthModal}
-              className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1 text-xs font-bold text-slate-950 hover:brightness-110"
+              className="rounded-none bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950 hover:bg-emerald-400"
             >
               Sign In
             </button>

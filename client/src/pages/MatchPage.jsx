@@ -70,7 +70,7 @@ export default function MatchPage() {
           <button
             type="button"
             onClick={reload}
-            className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2 text-xs font-bold text-slate-950"
+            className="rounded-none bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
           >
             Retry
           </button>
@@ -182,7 +182,7 @@ export default function MatchPage() {
         <button
           type="button"
           onClick={() => setMobileAskOpen(true)}
-          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-none bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/35 hover:brightness-110 lg:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-none border border-emerald-300 bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 lg:hidden"
         >
           <span aria-hidden="true">✦</span>
           Ask AI
@@ -232,7 +232,7 @@ export default function MatchPage() {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="h-1 w-1 rounded-none bg-emerald-400 shadow-[0_0_6px_#34d399]"
+                    className="h-1 w-1 rounded-none bg-emerald-400"
                   />
                 )}
               </button>

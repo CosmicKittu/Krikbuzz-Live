@@ -80,7 +80,7 @@ export default function HomePage() {
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Link
             to="/match/demo"
-            className="inline-flex items-center gap-2 rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-sky-500/20 hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-none bg-emerald-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400"
           >
             Watch Live Demo Match
           </Link>
@@ -166,7 +166,7 @@ export default function HomePage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
                     to={`/match/${encodeURIComponent(m.matchId)}`}
-                    className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2 text-xs font-extrabold text-slate-950 hover:brightness-110"
+                    className="rounded-none bg-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
                   >
                     Open Broadcast
                   </Link>

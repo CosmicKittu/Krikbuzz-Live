@@ -54,7 +54,7 @@ export default function Layout({ children }) {
             >
               <span
                 aria-hidden="true"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-none bg-gradient-to-br from-emerald-400 to-sky-500 text-xs font-black text-slate-950 shadow-md shadow-sky-500/20"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-none bg-emerald-500 text-xs font-black text-slate-950"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <circle cx="12" cy="12" r="9" />
@@ -63,12 +63,12 @@ export default function Layout({ children }) {
               </span>
               <span className="flex items-center">
                 Krikbuzz
-                <span className="ml-1 bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
+                <span className="ml-1 text-sky-400">
                   Live
                 </span>
                 <span
                   aria-hidden="true"
-                  className="ml-1 -mt-2.5 inline-block h-1.5 w-1.5 rounded-none bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                  className="ml-1 -mt-2.5 inline-block h-1.5 w-1.5 rounded-none bg-emerald-400"
                 />
               </span>
             </Link>
@@ -87,7 +87,7 @@ export default function Layout({ children }) {
                   >
                     {item.label}
                     {active && (
-                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-none bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
+                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-none bg-sky-400" />
                     )}
                   </button>
                 );
@@ -135,7 +135,7 @@ export default function Layout({ children }) {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <div
-                  className="flex h-8 w-8 items-center justify-center rounded-none border border-sky-400/50 bg-gradient-to-br from-sky-500/30 to-emerald-500/30 text-xs font-bold text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-none border border-slate-600 bg-slate-800 text-xs font-bold text-white"
                   title={`${user.name} (${user.role})`}
                 >
                   {initials}
@@ -155,7 +155,7 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="rounded-none bg-gradient-to-r from-sky-500 to-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:brightness-110"
+                className="rounded-none bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
               >
                 Sign In
               </button>

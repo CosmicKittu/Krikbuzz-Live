@@ -97,7 +97,7 @@ export default function ChatPanel({ matchId, messages }) {
               <button
                 type="submit"
                 disabled={sending || text.trim().length === 0}
-                className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:brightness-110 disabled:opacity-50"
+                className="rounded-none bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
               >
                 {sending ? 'Sending...' : 'Send'}
               </button>
@@ -112,7 +112,7 @@ export default function ChatPanel({ matchId, messages }) {
             <button
               type="button"
               onClick={openAuthModal}
-              className="rounded-none bg-gradient-to-r from-sky-400 to-emerald-400 px-3 py-1.5 font-bold text-slate-950 hover:brightness-110"
+              className="rounded-none bg-emerald-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-emerald-400"
             >
               Sign In
             </button>

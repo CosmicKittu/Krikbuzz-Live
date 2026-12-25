@@ -163,7 +163,7 @@ export default function ScorecardPanel({ scorecard }) {
               onClick={() => setSelectedInnings(num)}
               className={`rounded-none px-3 py-2 text-xs font-bold transition ${
                 active === num
-                  ? 'bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 shadow'
+                  ? 'bg-emerald-500 text-slate-950'
                   : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
               }`}
             >
