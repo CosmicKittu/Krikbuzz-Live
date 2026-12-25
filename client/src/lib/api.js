@@ -30,3 +30,74 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
 export function getHealth() {
   return apiRequest('/api/health');
 }
+
+export function signup({ email, password, name }) {
+  return apiRequest('/api/auth/signup', {
+    method: 'POST',
+    body: { email, password, name },
+  });
+}
+
+export function login({ email, password }) {
+  return apiRequest('/api/auth/login', {
+    method: 'POST',
+    body: { email, password },
+  });
+}
+
+export function getMatches() {
+  return apiRequest('/api/matches');
+}
+
+export function getMatchSnapshot(matchId) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}`);
+}
+
+export function getBallsSince(matchId, since = 0) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/balls?since=${encodeURIComponent(since)}`);
+}
+
+export function submitPrediction(matchId, { innings, over, bucket }, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/predictions`, {
+    method: 'POST',
+    body: { innings, over, bucket },
+    token,
+  });
+}
+
+export function getMyPredictions(matchId, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/predictions/me`, {
+    token,
+  });
+}
+
+export function getLeaderboard(matchId) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/leaderboard`);
+}
+
+export function getChat(matchId) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/chat`);
+}
+
+export function postChat(matchId, { text }, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/chat`, {
+    method: 'POST',
+    body: { text },
+    token,
+  });
+}
+
+export function askMatchQuestion(matchId, { question }, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/ask`, {
+    method: 'POST',
+    body: { question },
+    token,
+  });
+}
+
+export function startSimulation(matchId, token) {
+  return apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
+    method: 'POST',
+    token,
+  });
+}

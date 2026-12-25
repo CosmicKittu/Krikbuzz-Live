@@ -1,47 +1,219 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { applyBall, getOpenPredictionWindows } from '@krikbuzz/shared/scoring.js';
+import {
+  getBallsSince,
+  getChat,
+  getLeaderboard,
+  getMatchSnapshot,
+} from '../lib/api.js';
+
+const MAX_FEED_BALLS = 240;
+const MAX_CHAT_MESSAGES = 100;
+
+function getWsOrigin() {
+  const apiBase = import.meta.env.VITE_API_BASE;
+  if (apiBase && /^https?:\/\//.test(apiBase)) {
+    return apiBase.replace(/^http/, 'ws').replace(/\/+$/, '');
+  }
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}`;
+}
 
 /**
- * WebSocket hook for `/ws?matchId=<id>&since=<seq>` with reconnect backoff.
- * Full replay/gap-recovery integration is completed in Steps 3 and 5.
+ * Owns live match state and WebSocket lifecycle:
+ * 1. Loads match snapshot, leaderboard, and recent chat.
+ * 2. Connects to `/ws?matchId=<id>&since=<lastSeq>`.
+ * 3. Applies balls purely via `@krikbuzz/shared/scoring.js`, ignoring seen `seq`.
+ * 4. On sequence gaps, fills via `/balls?since=` (or reloads snapshot if pruned).
+ * 5. Reconnects with exponential backoff + jitter and exposes visible connection state.
  */
-export function useMatchSocket(matchId, { since = null, enabled = true, onMessage } = {}) {
-  const [status, setStatus] = useState(enabled ? 'connecting' : 'idle');
+export function useMatchSocket(matchId) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [match, setMatch] = useState(null);
+  const [scorecard, setScorecard] = useState(null);
+  const [balls, setBalls] = useState([]);
+  const [openWindows, setOpenWindows] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [summaries, setSummaries] = useState([]);
+  const [announcement, setAnnouncement] = useState('');
+  const [socketEpoch, setSocketEpoch] = useState(0);
+
+  const lastSeqRef = useRef(0);
+  const gapFillingRef = useRef(false);
   const attemptRef = useRef(0);
-  const onMessageRef = useRef(onMessage);
-  onMessageRef.current = onMessage;
+
+  const loadSnapshot = useCallback(async () => {
+    if (!matchId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [snap, lb, chat] = await Promise.all([
+        getMatchSnapshot(matchId),
+        getLeaderboard(matchId),
+        getChat(matchId),
+      ]);
+
+      lastSeqRef.current = snap.lastSeq ?? 0;
+      setMatch(snap.match);
+      setScorecard(snap.scorecard);
+      setBalls((snap.balls ?? []).slice(-MAX_FEED_BALLS));
+      setOpenWindows(snap.openWindows ?? getOpenPredictionWindows(snap.scorecard));
+      setLeaderboard(lb.leaderboard ?? []);
+      setChatMessages(chat.messages ?? []);
+      setLoading(false);
+      setSocketEpoch((n) => n + 1);
+    } catch (err) {
+      setError(err.message || 'Failed to load match data');
+      setLoading(false);
+    }
+  }, [matchId]);
 
   useEffect(() => {
-    if (!enabled || !matchId) {
-      setStatus('idle');
-      return undefined;
+    loadSnapshot();
+  }, [loadSnapshot]);
+
+  const applyIncomingBall = useCallback((ball) => {
+    if (typeof ball?.seq !== 'number') return;
+    if (ball.seq <= lastSeqRef.current) return;
+
+    lastSeqRef.current = ball.seq;
+
+    setScorecard((prev) => {
+      if (!prev) return prev;
+      const next = applyBall(prev, ball);
+      setOpenWindows(getOpenPredictionWindows(next));
+
+      // Announce wickets and over ends via aria-live="polite" (never every ball)
+      const activeInn = next.innings?.[ball.innings];
+      if (ball.wicket) {
+        setAnnouncement(
+          `Wicket! ${ball.wicket.playerOut} out (${ball.wicket.kind}). Score ${activeInn?.runs ?? ball.score?.runs}/${activeInn?.wickets ?? ball.score?.wickets}.`
+        );
+      } else if (ball.legal && activeInn && activeInn.legalBalls > 0 && activeInn.legalBalls % 6 === 0) {
+        setAnnouncement(
+          `End of over ${ball.over}. Score ${activeInn.runs}/${activeInn.wickets} in ${activeInn.overs} overs.`
+        );
+      }
+
+      return next;
+    });
+
+    setMatch((prev) =>
+      prev ? { ...prev, lastSeq: ball.seq, cycle: ball.cycle ?? prev.cycle } : prev
+    );
+
+    setBalls((prev) => {
+      if (prev.length > 0 && prev[prev.length - 1].cycle !== ball.cycle) {
+        setSummaries([]);
+        return [ball];
+      }
+      if (prev.some((b) => b.seq === ball.seq)) return prev;
+      const next = [...prev, ball];
+      return next.length > MAX_FEED_BALLS ? next.slice(-MAX_FEED_BALLS) : next;
+    });
+  }, []);
+
+  const fillGap = useCallback(async () => {
+    if (gapFillingRef.current || !matchId) return;
+    gapFillingRef.current = true;
+    try {
+      const currentSince = lastSeqRef.current;
+      const res = await getBallsSince(matchId, currentSince);
+      if (res.oldestSeq !== null && currentSince < res.oldestSeq - 1) {
+        // Older balls were pruned; reload full snapshot
+        await loadSnapshot();
+        return;
+      }
+      for (const b of res.balls ?? []) {
+        applyIncomingBall(b);
+      }
+    } catch {
+      // Next reconnect or gap check will retry
+    } finally {
+      gapFillingRef.current = false;
     }
+  }, [matchId, applyIncomingBall, loadSnapshot]);
+
+  useEffect(() => {
+    if (!matchId || socketEpoch === 0) return undefined;
 
     let closedByCleanup = false;
     let socket = null;
     let reconnectTimer = null;
 
     function connect() {
-      setStatus(attemptRef.current === 0 ? 'connecting' : 'reconnecting');
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const params = new URLSearchParams({ matchId });
-      if (since !== null && since !== undefined) {
-        params.set('since', String(since));
-      }
-      const wsUrl = `${protocol}//${window.location.host}/ws?${params.toString()}`;
+      setConnectionStatus(attemptRef.current === 0 ? 'connecting' : 'reconnecting');
+      const params = new URLSearchParams({
+        matchId,
+        since: String(lastSeqRef.current),
+      });
+      const wsUrl = `${getWsOrigin()}/ws?${params.toString()}`;
 
       socket = new WebSocket(wsUrl);
 
       socket.addEventListener('open', () => {
         attemptRef.current = 0;
-        setStatus('connected');
+        setConnectionStatus('connected');
       });
 
       socket.addEventListener('message', (event) => {
+        let msg;
         try {
-          const parsed = JSON.parse(event.data);
-          onMessageRef.current?.(parsed);
+          msg = JSON.parse(event.data);
         } catch {
-          // Ignore non-JSON frames
+          return;
+        }
+
+        switch (msg.type) {
+          case 'ball': {
+            if (typeof msg.seq !== 'number') return;
+            if (msg.seq <= lastSeqRef.current) return;
+            if (lastSeqRef.current > 0 && msg.seq > lastSeqRef.current + 1) {
+              fillGap();
+              return;
+            }
+            applyIncomingBall(msg);
+            break;
+          }
+          case 'commentary': {
+            setBalls((prev) =>
+              prev.map((b) => (b.seq === msg.ballSeq ? { ...b, commentary: msg.text } : b))
+            );
+            break;
+          }
+          case 'chat': {
+            setChatMessages((prev) => {
+              if (prev.some((m) => m.id === msg.id)) return prev;
+              const next = [...prev, { id: msg.id, name: msg.name, text: msg.text, createdAt: msg.createdAt }];
+              return next.length > MAX_CHAT_MESSAGES ? next.slice(-MAX_CHAT_MESSAGES) : next;
+            });
+            break;
+          }
+          case 'leaderboard': {
+            setLeaderboard(msg.leaderboard ?? []);
+            break;
+          }
+          case 'prediction_window': {
+            if (msg.innings && msg.over) {
+              setOpenWindows((prev) => {
+                const exists = prev.some((w) => w.innings === msg.innings && w.over === msg.over);
+                return exists ? prev : [{ innings: msg.innings, over: msg.over }, ...prev];
+              });
+            }
+            break;
+          }
+          case 'innings_summary': {
+            setSummaries((prev) => [
+              ...prev.filter((s) => s.innings !== msg.innings),
+              { innings: msg.innings, summary: msg.summary, highlights: msg.highlights ?? [] },
+            ]);
+            break;
+          }
+          default:
+            break;
         }
       });
 
@@ -50,7 +222,7 @@ export function useMatchSocket(matchId, { since = null, enabled = true, onMessag
         attemptRef.current += 1;
         const base = Math.min(1000 * 2 ** (attemptRef.current - 1), 15_000);
         const jitter = Math.floor(Math.random() * 500);
-        setStatus('reconnecting');
+        setConnectionStatus('reconnecting');
         reconnectTimer = window.setTimeout(connect, base + jitter);
       });
     }
@@ -62,7 +234,20 @@ export function useMatchSocket(matchId, { since = null, enabled = true, onMessag
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [matchId, since, enabled]);
+  }, [matchId, socketEpoch, applyIncomingBall, fillGap]);
 
-  return { status };
+  return {
+    loading,
+    error,
+    reload: loadSnapshot,
+    connectionStatus,
+    match,
+    scorecard,
+    balls,
+    openWindows,
+    leaderboard,
+    chatMessages,
+    summaries,
+    announcement,
+  };
 }
