@@ -12,12 +12,16 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/krikbuzz'),
-  JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters').default('dev-only-jwt-secret-change-me'),
+  JWT_SECRET: z
+    .string()
+    .min(16, 'JWT_SECRET must be at least 16 characters')
+    .default('dev-only-jwt-secret-change-me'),
   CLIENT_ORIGIN: z.string().min(1).default('http://localhost:5173'),
   ADMIN_EMAIL: z.string().email().default('admin@krikbuzz.live'),
   ADMIN_PASSWORD: z.string().min(8).default('changeme123'),
   LLM_API_KEY: z.string().optional().default(''),
-  LLM_MODEL: z.string().default('gemini-2.0-flash'),
+  LLM_MODEL: z.string().min(1).default('nvidia/nemotron-3.5-lightning-30b-a3b'),
+  LLM_BASE_URL: z.string().url().default('https://integrate.api.nvidia.com/v1'),
   BALL_INTERVAL_MS: z.coerce.number().int().min(100).max(2999).default(2500),
   DEMO_OVERS: z.coerce.number().int().min(1).max(50).default(20),
   REDIS_URL: z.string().optional().default(''),
@@ -45,6 +49,7 @@ export function loadConfig(env = process.env) {
     adminPassword: data.ADMIN_PASSWORD,
     llmApiKey: data.LLM_API_KEY,
     llmModel: data.LLM_MODEL,
+    llmBaseUrl: data.LLM_BASE_URL.replace(/\/+$/, ''),
     ballIntervalMs: data.BALL_INTERVAL_MS,
     demoOvers: data.DEMO_OVERS,
     redisUrl: data.REDIS_URL,
