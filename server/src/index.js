@@ -2,10 +2,12 @@ import http from 'node:http';
 import mongoose from 'mongoose';
 import { app } from './app.js';
 import { config } from './config.js';
+import { ensureIndexes } from './models/index.js';
 import { attachHub } from './realtime/hub.js';
 
 async function start() {
   await mongoose.connect(config.mongodbUri);
+  await ensureIndexes();
 
   const server = http.createServer(app);
   const hub = attachHub(server);

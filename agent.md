@@ -93,6 +93,7 @@ Rules:
 - Errors always look like `{ "error": { "code": "OVER_LOCKED", "message": "..." } }`.
 - Statuses: 400 invalid input, 401 no or bad token, 403 wrong role, 404 unknown match, 409 conflict (duplicate email, duplicate prediction, locked over), 422 moderated chat, 429 rate limited.
 - `/balls` never silently truncates. If a cap is ever needed, the response must say so.
+- `/balls` also returns `oldestSeq`, the lowest `seq` still stored (null if there are none). If `since < oldestSeq - 1`, older balls were pruned and the client should reload the snapshot. **[decision]**
 - `simulate` works with an empty body, and returns 200 without starting a second simulator if one is already running. **[decision]**
 
 ### WebSocket `/ws?matchId=<id>&since=<seq>`
@@ -123,7 +124,7 @@ Required unique indexes:
 - Ball `{ matchId, seq }`
 - Prediction `{ matchId, cycle, innings, over, userId }`
 
-**Cycles [decision].** The demo loops forever, so innings 1 over 1 happens many times. `cycle` counts the loops. `seq` keeps increasing across loops and restarts and **never resets**, otherwise reconnect replay breaks. The API resolves `{innings, over}` against the current cycle.
+**Cycles [decision].** The demo loops forever, so innings 1 over 1 happens many times. `cycle` counts the loops. `seq` keeps increasing across loops and restarts and **never resets**, otherwise reconnect replay breaks. The API resolves `{innings, over}` against the current cycle. As a result, innings 1 over 1 of a new cycle cannot be predicted, because it has already started when the cycle begins. We accept this.
 
 `innings` and `over` are 1-based everywhere in the API. The UI shows cricket notation (`4.3`), computed from legal balls. **[decision]**
 
@@ -181,7 +182,7 @@ If `since` is absent, send live balls only. If it is invalid, close with code 10
 - To close the lock race, re-check the lock after inserting, and delete and return 409 if the over has started. Scoring also ignores predictions created after the over's first ball.
 - Points: right bucket 10, adjacent bucket 3, otherwise 0. So `0-5` against `11+` scores 0. **[decision: this is how we read "3 for the next one"]**
 - Over runs include extras. If an innings ends mid-over, score that over on the runs made. If an over is never bowled, its predictions are void.
-- Scoring sets `points` to a value rather than incrementing a total, so re-running it is safe. The leaderboard sums `points`.
+- Scoring sets `points` to a value rather than incrementing a total, so re-running it is safe. The leaderboard sums `points` for the current cycle only, so every match starts a fresh race. **[decision]**
 
 **Chat**
 
