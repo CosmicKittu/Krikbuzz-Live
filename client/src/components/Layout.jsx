@@ -121,16 +121,16 @@ export default function Layout({ children }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search players, teams, matches..."
-                  className="w-56 rounded-doodle border-2 border-ink bg-paper py-1.5 pr-3 pl-8 text-xs text-ink placeholder-ink-soft focus:border-ink"
+                  className="w-56 border-2 border-ink bg-paper py-1.5 pr-3 pl-8 text-xs text-ink placeholder-ink-soft focus:border-ink"
                 />
               </div>
             </form>
 
             <Link
               to="/match/demo"
-              className="hidden rounded-doodle border-2 border-ink bg-paper px-3 py-1.5 text-xs font-bold tracking-wider text-ink-soft uppercase hover:border-ink hover:text-ink xl:inline-flex"
+              className="hidden px-1 text-sm font-bold text-ink-soft hover:text-ink xl:inline-flex"
             >
-              T20 LIVE · DEMO MATCH
+              Demo match
             </Link>
 
             <button
@@ -139,7 +139,7 @@ export default function Layout({ children }) {
               aria-label="Dark mode"
               aria-pressed={isDark}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-doodle border-2 border-ink bg-paper hover:bg-sun-soft"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center hover:bg-sun-soft"
             >
               <Doodle name={isDark ? 'sun' : 'moon'} />
             </button>
@@ -147,7 +147,7 @@ export default function Layout({ children }) {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <div
-                  className="flex h-8 w-8 items-center justify-center rounded-doodle border-2 border-ink bg-paper text-xs font-bold text-ink"
+                  className="flex h-8 w-8 items-center justify-center bg-sky text-xs font-bold text-pen"
                   title={`${user.name} (${user.role})`}
                 >
                   {initials}
@@ -158,7 +158,7 @@ export default function Layout({ children }) {
                 <button
                   type="button"
                   onClick={logout}
-                  className="rounded-doodle border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink"
+                  className="px-1 text-xs font-bold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
                 >
                   Log Out
                 </button>

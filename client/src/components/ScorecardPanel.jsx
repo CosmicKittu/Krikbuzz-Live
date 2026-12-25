@@ -123,11 +123,11 @@ function InningsTable({ innings }) {
           <h3 className="text-xs font-extrabold tracking-wider text-ink-soft uppercase">
             Fall of Wickets
           </h3>
-          <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-ink-soft">
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-soft">
             {innings.fallOfWickets.map((f) => (
               <span
                 key={`${f.wicketNumber}-${f.playerOut}`}
-                className="rounded-doodle border-2 border-ink bg-paper px-2.5 py-1 tabular-nums"
+                className="tabular-nums"
               >
                 <strong className="text-coral-deep">
                   {f.runs}-{f.wicketNumber}
@@ -156,7 +156,7 @@ export default function ScorecardPanel({ scorecard }) {
 
   return (
     <div className="space-y-4">
-      <div className="kb-card grid grid-cols-2 gap-1.5 p-1.5">
+      <div className="flex gap-6 border-b border-line">
         {[1, 2].map((num) => {
           const inn = scorecard.innings?.[num];
           const label = inn?.battingTeam?.shortName || `Innings ${num}`;
@@ -165,10 +165,11 @@ export default function ScorecardPanel({ scorecard }) {
               key={num}
               type="button"
               onClick={() => setSelectedInnings(num)}
-              className={`rounded-doodle px-3 py-2 text-xs font-bold transition ${
+              aria-pressed={active === num}
+              className={`-mb-px border-b-4 py-2 text-sm font-bold ${
                 active === num
-                  ? 'bg-leaf text-pen'
-                  : 'text-ink-soft hover:bg-paper hover:text-ink'
+                  ? 'border-coral text-ink'
+                  : 'border-transparent text-ink-soft hover:text-ink'
               }`}
             >
               Innings {num}: {label} {inn ? `(${inn.runs}/${inn.wickets})` : ''}

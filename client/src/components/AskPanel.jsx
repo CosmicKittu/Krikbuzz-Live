@@ -68,8 +68,8 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         <div className="flex items-center gap-2">
           <Doodle name="spark" />
           <h2 className="font-display text-xl text-ink">Ask Krikbuzz AI</h2>
-          <span className="inline-flex items-center gap-1 rounded-doodle border-2 border-leaf-deep bg-leaf-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-leaf-deep uppercase">
-            <span aria-hidden="true">●</span> LIVE CONTEXT
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-leaf-deep">
+            <span aria-hidden="true">●</span> Live
           </span>
         </div>
         {onClose && (
@@ -77,7 +77,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close Ask Krikbuzz AI"
-            className="rounded-doodle px-2 py-1 text-xs text-ink-soft hover:bg-paper hover:text-ink"
+            className="px-2 py-1 text-xs text-ink-soft hover:bg-paper hover:text-ink"
           >
             ✕
           </button>
@@ -86,7 +86,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         {/* LIVE MATCH SUMMARY telemetry card */}
-        <div className="rounded-doodle border-2 border-ink bg-paper p-3.5">
+        <div>
           <p className="text-[11px] font-extrabold tracking-widest text-leaf-deep uppercase">
             Live Match Summary
           </p>
@@ -111,7 +111,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
               Connected to live match telemetry. Waiting for deliveries.
             </p>
           )}
-          <p className="mt-2.5 flex items-center gap-1.5 border-t-2 border-dashed border-line pt-2 text-xs font-medium text-leaf-deep">
+          <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-leaf-deep">
             <span aria-hidden="true">✓</span>
             Verified: Live Ball-by-Ball Telemetry · {activeInn?.overs ?? '0.0'} Ov
           </p>
@@ -120,19 +120,19 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         {/* Conversation history */}
         <div className="max-h-72 space-y-3 overflow-y-auto pr-0.5">
           {history.length === 0 ? (
-            <div className="rounded-doodle border-2 border-line bg-paper p-3.5 text-xs text-ink-soft">
+            <div className="border-t border-line pt-3 text-xs text-ink-soft">
               Every answer is computed deterministically from stored balls—numbers are verified
               before display.
             </div>
           ) : (
             history.map((item) => (
               <div key={item.id} className="space-y-2">
-                <div className="ml-6 rounded-doodle border-2 border-sky-deep bg-paper px-3 py-2 text-xs text-ink">
+                <div className="border-t border-line pt-3 text-sm font-bold text-ink">
                   <p>{item.question}</p>
-                  <p className="mt-1 text-right text-[11px] text-ink-soft">{item.time}</p>
+                  <p className="text-[11px] font-normal text-ink-soft">{item.time}</p>
                 </div>
 
-                <div className="rounded-doodle border-2 border-ink bg-paper p-3 text-xs leading-relaxed text-ink">
+                <div className="text-sm leading-relaxed text-ink">
                   <div className="flex items-start gap-2">
                     <Doodle name="spark" className="h-5 w-5" />
                     <div className="min-w-0 flex-1">
@@ -151,14 +151,14 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         {/* Suggested Questions */}
         <div>
           <p className="mb-1.5 text-xs font-semibold text-ink-soft">Suggested Questions</p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-col items-start">
             {SUGGESTED_QUESTIONS.map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={asking}
                 onClick={() => submitQuestion(q)}
-                className="rounded-doodle border-2 border-ink bg-paper px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:border-ink hover:text-ink disabled:opacity-50"
+                className="py-1 text-left text-sm font-semibold text-sky-deep underline-offset-4 hover:underline disabled:opacity-50"
               >
                 {q}
               </button>
@@ -169,7 +169,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         {error && (
           <p
             role="alert"
-            className="rounded-doodle border-2 border-coral-deep bg-coral-soft px-3 py-2 text-xs text-coral-deep"
+            className="border-l-4 border-coral bg-coral-soft px-3 py-2 text-xs text-coral-deep"
           >
             {error}
           </p>
@@ -188,7 +188,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about stats, overs, top scorer..."
-              className="min-w-0 flex-1 rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-xs text-ink placeholder-ink-soft focus:border-ink"
+              className="min-w-0 flex-1 border-2 border-ink bg-paper px-3 py-2 text-xs text-ink placeholder-ink-soft focus:border-ink"
             />
             <button
               type="submit"
@@ -206,7 +206,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
             </button>
           </form>
         ) : (
-          <div className="flex items-center justify-between rounded-doodle border-2 border-ink bg-paper px-3 py-2.5 text-xs text-ink-soft">
+          <div className="flex items-center justify-between border-t border-line pt-3 text-sm text-ink-soft">
             <span>Sign in to ask verified AI questions.</span>
             <button
               type="button"

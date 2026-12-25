@@ -56,10 +56,10 @@ export default function BallFeed({ balls, summaries }) {
               type="button"
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-doodle px-2.5 py-1 text-[11px] font-bold tracking-wider transition ${
+              className={`border-b-4 px-2 py-1 text-xs font-bold tracking-wider transition ${
                 filter === f.id
-                  ? 'border-2 border-sky-deep bg-sky-soft text-sky-deep'
-                  : 'border-2 border-transparent bg-paper text-ink-soft hover:text-ink'
+                  ? 'border-coral text-ink'
+                  : 'border-transparent text-ink-soft hover:text-ink'
               }`}
             >
               {f.label}
@@ -74,7 +74,7 @@ export default function BallFeed({ balls, summaries }) {
           {summaries.map((s) => (
             <article
               key={s.innings}
-              className="rounded-doodle border-2 border-leaf-deep bg-leaf-soft p-3.5"
+              className="border-l-4 border-leaf pl-3"
             >
               <h3 className="text-xs font-extrabold tracking-wider text-leaf-deep uppercase">
                 Innings {s.innings} Summary
@@ -125,7 +125,7 @@ export default function BallFeed({ balls, summaries }) {
                 </div>
 
                 <span
-                  className={`shrink-0 rounded-doodle border-2 border-ink px-2 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${pill.classes}`}
+                  className={`shrink-0 px-2 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${pill.classes}`}
                 >
                   {pill.label}
                 </span>

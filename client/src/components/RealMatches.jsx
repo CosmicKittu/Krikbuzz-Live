@@ -85,28 +85,33 @@ export default function RealMatches() {
           <DoodleNote>No real matches listed in the next couple of days.</DoodleNote>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="kb-card divide-y divide-line px-4 sm:px-5">
           {data.matches.map((m) => {
             const state = STATES[m.state];
             return (
-              <li key={m.id} className="kb-card flex flex-col p-4">
-                <div className="flex items-start justify-between gap-2 text-xs text-ink-soft">
-                  <span className="font-bold">{m.league}</span>
+              <li
+                key={m.id}
+                className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
+              >
+                <div className="flex items-center gap-2 text-xs text-ink-soft sm:col-span-2">
                   <span
-                    className={`shrink-0 rounded-doodle px-2 py-0.5 text-[11px] font-extrabold text-pen ${state.classes}`}
+                    className={`shrink-0 px-2 py-0.5 text-[11px] font-extrabold text-pen ${state.classes}`}
                   >
                     {state.label}
                   </span>
+                  <span className="font-bold">{m.league}</span>
                 </div>
-                <div className="mt-2 space-y-0.5">
+                <div>
                   <TeamLine team={m.home} />
                   <TeamLine team={m.away} />
                 </div>
-                <p className="mt-2 text-sm font-semibold">{summaryFor(m)}</p>
-                <p className="mt-auto pt-1 text-xs text-ink-soft">
+                <div>
+                  <p className="text-sm font-semibold">{summaryFor(m)}</p>
+                  <p className="mt-1 text-xs text-ink-soft">
                   {m.state !== 'upcoming' && `${startFormat.format(new Date(m.startsAt))} · `}
                   {m.venue}
-                </p>
+                  </p>
+                </div>
               </li>
             );
           })}

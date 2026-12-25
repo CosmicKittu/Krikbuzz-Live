@@ -4,12 +4,12 @@ import StadiumVisualizer from './StadiumVisualizer.jsx';
 function TeamCrest({ shortName, variant = 'primary' }) {
   const styles =
     variant === 'primary'
-      ? 'bg-sky border-sky-deep text-pen'
-      : 'bg-sun border-sun-deep text-pen';
+      ? 'bg-sky text-pen'
+      : 'bg-sun text-pen';
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-doodle border-2 text-xs font-black tracking-tight sm:h-11 sm:w-11 sm:text-sm ${styles}`}
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center text-xs font-black tracking-tight sm:h-11 sm:w-11 sm:text-sm ${styles}`}
     >
       {(shortName || 'TM').slice(0, 3)}
     </span>
@@ -115,7 +115,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
         </p>
         <span
           role="status"
-          className={`inline-flex items-center gap-1.5 rounded-doodle px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
         >
           <span aria-hidden="true">●</span>
           {statusPill.label}
@@ -173,7 +173,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
           </div>
 
           {/* Metrics strip (CRR · RRR · Projected) */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-doodle border-2 border-line bg-paper px-3 py-1.5 text-xs tabular-nums text-ink-soft">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm tabular-nums text-ink-soft">
             <span>
               CRR: <strong className="text-ink">{activeInn.runRate}</strong>
             </span>
@@ -209,7 +209,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
                   return (
                     <span
                       key={b.seq}
-                      className={`inline-flex h-7 min-w-[26px] items-center justify-center rounded-doodle border-2 border-ink px-1.5 text-xs font-extrabold tabular-nums ${getRecentBallClass(badge)}`}
+                      className={`inline-flex h-7 min-w-[26px] items-center justify-center px-1.5 text-xs font-extrabold tabular-nums ${getRecentBallClass(badge)}`}
                     >
                       {badge === '0' ? '•' : badge}
                     </span>
@@ -221,9 +221,9 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
           {/* 3-Column Active Batters & Bowler strip */}
           <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-doodle bg-paper px-3 py-2">
+            <div>
               <div className="flex items-center gap-1.5 font-bold text-ink">
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-leaf" />
+                <span aria-hidden="true" className="h-2.5 w-2.5 bg-leaf" />
                 <span className="truncate">{activeInn.striker || '—'}</span>
               </div>
               <p className="mt-0.5 tabular-nums text-ink-soft">
@@ -233,7 +233,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
               </p>
             </div>
 
-            <div className="rounded-doodle bg-paper px-3 py-2">
+            <div>
               <div className="truncate font-bold text-ink">
                 {activeInn.nonStriker || '—'}
               </div>
@@ -244,7 +244,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
               </p>
             </div>
 
-            <div className="rounded-doodle bg-paper px-3 py-2">
+            <div>
               <div className="truncate font-bold text-sky-deep">
                 {activeInn.currentBowler || '—'}
               </div>
@@ -258,7 +258,7 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
 
           {/* Latest ball golden highlight banner matching mockup */}
           {latestBall && (
-            <div className="rounded-doodle border-2 border-sun-deep bg-sun-soft px-3.5 py-2.5 text-xs sm:text-sm">
+            <div className="border-l-4 border-sun pl-3 text-sm">
               <span className="font-extrabold tabular-nums text-sun-deep">
                 {Math.max(0, latestBall.over - 1)}.{latestBall.ballInOver}
               </span>

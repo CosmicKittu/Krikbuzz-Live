@@ -35,10 +35,6 @@
   --color-clay: #eab183;
 }
 
-@utility rounded-doodle {
-  border-radius: 13px 8px 15px 7px / 8px 14px 7px 13px;
-}
-
 @layer base {
   :root {
     color-scheme: light;
@@ -111,15 +107,13 @@
   .kb-card,
   .kb-card-glow {
     background-color: var(--color-card);
-    border: 2.5px solid var(--color-ink);
-    border-radius: 26px 14px 30px 12px / 14px 28px 13px 26px;
+    border: 2px solid var(--color-ink);
   }
 
   .kb-btn {
     background-color: var(--color-sun);
     color: var(--color-pen);
     border: 2.5px solid var(--color-ink);
-    border-radius: 13px 8px 15px 7px / 8px 14px 7px 13px;
     transition:
       transform 160ms ease-out,
       background-color 160ms ease-out;
@@ -127,7 +121,7 @@
 
   .kb-btn:hover:not(:disabled) {
     background-color: #ffd96e;
-    transform: rotate(-1.5deg) scale(1.03);
+    transform: translateY(-2px);
   }
 
   .kb-btn:active:not(:disabled) {

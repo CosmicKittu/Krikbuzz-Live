@@ -116,7 +116,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
       </div>
 
       {!primary ? (
-        <p className="mt-2 rounded-doodle border-2 border-line bg-paper px-3 py-2 text-xs text-ink-soft">
+        <p className="mt-2 text-sm text-ink-soft">
           LOCKED — Waiting for next prediction window.
         </p>
       ) : (
@@ -134,7 +134,7 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
                   type="button"
                   disabled={Boolean(existing) || submitting !== null}
                   onClick={() => handlePick(bucket)}
-                  className={`rounded-doodle border-2 px-2 py-2.5 text-center transition ${
+                  className={`border-2 px-2 py-2.5 text-center transition ${
                     picked
                       ? 'border-sky-deep bg-sky-soft text-ink'
                       : 'border-ink bg-card text-ink hover:bg-sun-soft disabled:opacity-50'
@@ -154,10 +154,10 @@ export function InlinePredictionCard({ matchId, cycle, scorecard, openWindows, l
       {feedback && (
         <p
           role={feedback.type === 'err' ? 'alert' : 'status'}
-          className={`mt-2 rounded-doodle px-2.5 py-1.5 text-xs ${
+          className={`mt-2 px-2.5 py-1.5 text-xs ${
             feedback.type === 'err'
-              ? 'border-2 border-coral-deep bg-coral-soft text-coral-deep'
-              : 'border-2 border-leaf-deep bg-leaf-soft text-leaf-deep'
+              ? 'border-l-4 border-coral bg-coral-soft text-coral-deep'
+              : 'border-l-4 border-leaf bg-leaf-soft text-leaf-deep'
           }`}
         >
           {feedback.text}
@@ -270,8 +270,8 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
   return (
     <div className="space-y-5">
       {/* Top 4 KPI Stat Cards (matching Screen 1) */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="kb-card doodle-hover flex items-center gap-3 p-4">
+      <div className="kb-card grid grid-cols-2 gap-x-4 gap-y-5 p-4 lg:grid-cols-4">
+        <div className="doodle-hover flex items-center gap-3">
           <Doodle name="trophy" className="h-12 w-12" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-wider text-ink-soft uppercase">
@@ -284,7 +284,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card doodle-hover flex items-center gap-3 p-4">
+        <div className="doodle-hover flex items-center gap-3">
           <Doodle name="target" className="h-12 w-12" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-wider text-ink-soft uppercase">
@@ -299,7 +299,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card doodle-hover flex items-center gap-3 p-4">
+        <div className="doodle-hover flex items-center gap-3">
           <Doodle name="flame" className="h-12 w-12" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-wider text-ink-soft uppercase">
@@ -312,7 +312,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
           </div>
         </div>
 
-        <div className="kb-card doodle-hover flex items-center gap-3 p-4">
+        <div className="doodle-hover flex items-center gap-3">
           <Doodle name="podium" className="h-12 w-12" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-wider text-ink-soft uppercase">
@@ -337,7 +337,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                 Live &amp; Upcoming Over Predictions
               </h2>
               <div className="flex items-center gap-2.5 text-xs font-bold">
-                <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2 py-0.5 text-[11px] font-extrabold text-pen uppercase">
+                <span className="inline-flex items-center gap-1 bg-coral px-2 py-0.5 text-[11px] font-extrabold text-pen uppercase">
                   <span aria-hidden="true">●</span> {primaryWindow ? 'LIVE' : 'LOCKED'}
                 </span>
                 <span className="text-sun-deep">WIN +10 PTS (ADJ +3)</span>
@@ -345,7 +345,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             </div>
 
             {!primaryWindow ? (
-              <div className="mt-4 rounded-doodle border-2 border-line bg-paper p-4 text-xs text-ink-soft">
+              <div className="mt-4 text-sm text-ink-soft">
                 Status: <strong className="text-sun-deep">LOCKED</strong> — No open prediction
                 window right now. The next window opens automatically when the new over begins.
               </div>
@@ -367,7 +367,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                         type="button"
                         disabled={Boolean(primaryExisting) || submittingKey !== null}
                         onClick={() => handlePick(primaryWindow, bucket)}
-                        className={`group rounded-doodle border-2 p-3.5 text-left transition ${
+                        className={`group border-2 p-3.5 text-left transition ${
                           picked
                             ? 'border-sky-deep bg-sky-soft'
                             : 'border-ink bg-card hover:bg-sun-soft disabled:cursor-not-allowed disabled:opacity-55'
@@ -375,29 +375,12 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="flex items-center gap-2 text-xs font-extrabold text-ink">
-                            <span
-                              aria-hidden="true"
-                              className={`inline-flex h-4 w-4 items-center justify-center rounded-doodle border-2 text-[11px] ${
-                                picked
-                                  ? 'border-sky-deep bg-sky text-pen'
-                                  : 'border-ink text-transparent'
-                              }`}
-                            >
-                              ✓
-                            </span>
+                            {picked && <span aria-hidden="true">✓</span>}
                             {getBucketLabel(bucket)}
                           </span>
                           <span className="text-xs font-extrabold text-sun-deep">
                             +10 PTS
                           </span>
-                        </div>
-
-                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line">
-                          <div
-                            className={`h-full rounded-doodle transition-all ${
-                              picked ? 'w-full bg-sky' : 'w-1/3 bg-ink-soft/40 group-hover:bg-sun'
-                            }`}
-                          />
                         </div>
 
                         <p className="mt-2 text-xs text-ink-soft">
@@ -415,12 +398,12 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                 {/* Secondary window (Innings 2 Over 1 during Innings 1) + Upcoming locked pills */}
                 <div className="flex flex-wrap items-center gap-2.5 border-t-2 border-dashed border-line pt-3">
                   {secondaryWindow && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-doodle border-2 border-sun-deep bg-sun-soft px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-bold text-sun-deep">
                         Early Open: Inn {secondaryWindow.innings} Over {secondaryWindow.over}
                       </span>
                       {findPrediction(secondaryWindow.innings, secondaryWindow.over) ? (
-                        <span className="rounded-doodle bg-leaf-soft px-2 py-0.5 text-xs font-bold text-leaf-deep">
+                        <span className="font-bold text-leaf-deep">
                           Picked:{' '}
                           {findPrediction(secondaryWindow.innings, secondaryWindow.over).bucket}
                         </span>
@@ -432,7 +415,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                               type="button"
                               disabled={submittingKey !== null}
                               onClick={() => handlePick(secondaryWindow, b)}
-                              className="rounded-doodle border-2 border-sun-deep bg-paper px-2 py-1 text-xs font-bold text-sun-deep hover:bg-sun-soft disabled:opacity-50"
+                              className="border-2 border-sun-deep bg-paper px-2 py-1 text-xs font-bold text-sun-deep hover:bg-sun-soft disabled:opacity-50"
                             >
                               {b}
                             </button>
@@ -443,7 +426,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                   )}
 
                   {primaryWindow.over + 1 <= (scorecard?.oversPerInnings ?? 20) && (
-                    <span className="inline-flex items-center gap-1.5 rounded-doodle border-2 border-line bg-paper px-3 py-2 text-xs text-ink-soft">
+                    <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft">
                       <Doodle name="lock" className="h-5 w-5" /> Over {primaryWindow.over + 1} · Unlocks Soon
                     </span>
                   )}
@@ -452,7 +435,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             )}
 
             {!isAuthenticated && (
-              <div className="mt-4 flex items-center justify-between rounded-doodle border-2 border-ink bg-paper px-3.5 py-2.5 text-xs text-ink-soft">
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm text-ink-soft">
                 <span>Sign in to lock in predictions and climb the match leaderboard.</span>
                 <button
                   type="button"
@@ -467,7 +450,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
             {feedback && (
               <p
                 role={feedback.type === 'error' ? 'alert' : 'status'}
-                className={`mt-3 rounded-doodle border-2 px-3.5 py-2 text-xs ${
+                className={`mt-3 border-l-4 px-3.5 py-2 text-xs ${
                   feedback.type === 'error'
                     ? 'border-coral-deep bg-coral-soft text-coral-deep'
                     : 'border-leaf-deep bg-leaf-soft text-leaf-deep'
@@ -522,7 +505,7 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                           </td>
                           <td className="px-3 py-3">
                             <span
-                              className={`inline-block rounded-doodle px-2 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusBadge.cls}`}
+                              className={`inline-block px-2 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusBadge.cls}`}
                             >
                               {statusBadge.label}
                             </span>
@@ -581,19 +564,19 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                   return (
                     <li
                       key={entry.userId}
-                      className={`flex items-center justify-between gap-2 rounded-doodle px-2.5 py-2.5 ${
+                      className={`flex items-center justify-between gap-2 px-2.5 py-2.5 ${
                         isYou
-                          ? 'border-2 border-sky-deep bg-sky-soft'
+                          ? 'bg-sky-soft'
                           : ''
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-doodle text-xs font-black ${rankMedal}`}
+                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center text-xs font-black ${rankMedal}`}
                         >
                           {idx < 3 ? `#${idx + 1}` : idx + 1}
                         </span>
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-doodle border-2 border-ink bg-paper text-[11px] font-bold text-ink">
+                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center bg-paper text-[11px] font-bold text-ink">
                           {initialsFor(entry.name)}
                         </span>
                         <div className="min-w-0">
@@ -648,10 +631,10 @@ export default function PredictionsPanel({ matchId, cycle, scorecard, openWindow
                         <strong className="text-ink">{b.runs}</strong> runs ({b.pct}%)
                       </span>
                     </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden bg-line">
                       <div
                         style={{ width: `${Math.max(4, b.pct)}%` }}
-                        className={`h-full rounded-doodle ${
+                        className={`h-full ${
                           idx === 0
                             ? 'bg-leaf'
                             : idx === 1

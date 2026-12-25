@@ -79,7 +79,7 @@ export default function MatchPage() {
           </button>
           <Link
             to="/"
-            className="rounded-doodle border-2 border-ink px-4 py-2 text-xs font-semibold text-ink hover:bg-paper"
+            className="border-2 border-ink px-4 py-2 text-xs font-semibold text-ink hover:bg-paper"
           >
             Back to Matches
           </Link>
@@ -185,7 +185,7 @@ export default function MatchPage() {
         <button
           type="button"
           onClick={() => setMobileAskOpen(true)}
-          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-doodle border-2 border-leaf-deep bg-leaf px-4 py-2.5 text-xs font-extrabold text-pen hover:bg-leaf lg:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-1.5 border-2 border-pen bg-leaf px-4 py-2.5 text-xs font-extrabold text-pen hover:bg-leaf lg:hidden"
         >
           <Doodle name="spark" />
           Ask AI
@@ -224,7 +224,7 @@ export default function MatchPage() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => selectTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-doodle py-1 text-[11px] font-bold transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition ${
                   active ? 'text-sky-deep' : 'text-ink-soft hover:text-ink'
                 }`}
               >

@@ -84,7 +84,7 @@ export default function OverChart({ innings }) {
                     className="relative h-full min-w-0 flex-1 px-px"
                   >
                     <span
-                      className={`absolute inset-x-px bottom-0 mx-auto max-w-6 rounded-t-[4px] bg-[#1f7fd1] transition-[height] duration-300 ${
+                      className={`absolute inset-x-px bottom-0 mx-auto max-w-6 bg-[#1f7fd1] transition-[height] duration-300 ${
                         o.live ? 'opacity-55' : ''
                       } ${o === shown ? 'outline-2 outline-ink' : ''}`}
                       style={{ height: `${(o.runs / top) * 100}%` }}

@@ -48,23 +48,23 @@ export default function AuthModal() {
             type="button"
             onClick={closeAuthModal}
             aria-label="Close authentication modal"
-            className="rounded-doodle px-2 py-1 text-sm text-ink-soft hover:bg-paper hover:text-ink"
+            className="px-2 py-1 text-sm text-ink-soft hover:bg-paper hover:text-ink"
           >
             Close
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-doodle bg-paper p-1">
+        <div className="mt-4 grid grid-cols-2 border-b border-line">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setError(null);
             }}
-            className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
+            className={`py-1.5 text-sm font-semibold transition ${
               mode === 'login'
-                ? 'bg-leaf text-pen'
-                : 'text-ink-soft hover:text-ink'
+                ? 'border-b-4 border-coral text-ink'
+                : 'border-b-4 border-transparent text-ink-soft hover:text-ink'
             }`}
           >
             Sign In
@@ -75,10 +75,10 @@ export default function AuthModal() {
               setMode('signup');
               setError(null);
             }}
-            className={`rounded-doodle py-1.5 text-sm font-semibold transition ${
+            className={`py-1.5 text-sm font-semibold transition ${
               mode === 'signup'
-                ? 'bg-leaf text-pen'
-                : 'text-ink-soft hover:text-ink'
+                ? 'border-b-4 border-coral text-ink'
+                : 'border-b-4 border-transparent text-ink-soft hover:text-ink'
             }`}
           >
             Sign Up
@@ -100,7 +100,7 @@ export default function AuthModal() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Rohit Fan"
-                className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
+                className="mt-1 w-full border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
               />
             </div>
           )}
@@ -117,7 +117,7 @@ export default function AuthModal() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@example.com"
-              className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
+              className="mt-1 w-full border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
             />
           </div>
 
@@ -134,14 +134,14 @@ export default function AuthModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1 w-full rounded-doodle border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
+              className="mt-1 w-full border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder-ink-soft"
             />
           </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-doodle border-2 border-coral-deep bg-coral-soft px-3 py-2 text-xs text-coral-deep"
+              className="border-l-4 border-coral bg-coral-soft px-3 py-2 text-xs text-coral-deep"
             >
               {error}
             </p>

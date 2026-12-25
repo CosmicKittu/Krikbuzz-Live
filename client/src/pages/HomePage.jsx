@@ -61,7 +61,7 @@ export default function HomePage() {
         <div className="relative p-6 pb-0 sm:p-10 sm:pb-2 lg:pb-10 lg:pl-14">
           <span
             role="status"
-            className={`inline-block rounded-doodle border-2 border-ink px-3 py-1 text-xs font-bold ${
+            className={`inline-block px-3 py-1 text-xs font-bold ${
               state.loading ? 'bg-card' : state.apiOk ? 'bg-leaf text-pen' : 'bg-coral text-pen'
             }`}
           >
@@ -97,7 +97,7 @@ export default function HomePage() {
       {simNotice && (
         <p
           role="status"
-          className="rounded-doodle border-2 border-leaf-deep bg-leaf-soft px-4 py-2.5 text-xs text-leaf-deep"
+          className="border-l-4 border-leaf bg-leaf-soft px-4 py-2.5 text-xs text-leaf-deep"
         >
           {simNotice}
         </p>
@@ -113,7 +113,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={load}
-              className="rounded-doodle border-2 border-ink bg-paper px-3 py-1 text-xs font-semibold text-ink-soft hover:text-ink"
+              className="text-sm font-bold text-sky-deep underline-offset-4 hover:underline"
             >
               Refresh
             </button>
@@ -133,7 +133,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={load}
-              className="rounded-doodle border-2 border-coral-deep px-3 py-1.5 text-xs font-semibold text-ink hover:bg-coral-soft"
+              className="border-2 border-coral-deep px-3 py-1.5 text-xs font-semibold text-ink hover:bg-coral-soft"
             >
               Retry
             </button>
@@ -154,7 +154,7 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-doodle bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-pen uppercase">
+                    <span className="inline-flex items-center gap-1 bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-pen uppercase">
                       <span aria-hidden="true">●</span> {m.status}
                     </span>
                     <span className="text-xs tabular-nums text-ink-soft">
@@ -179,7 +179,7 @@ export default function HomePage() {
                   </Link>
                   <Link
                     to={`/match/${encodeURIComponent(m.matchId)}?tab=predictions`}
-                    className="rounded-doodle border-2 border-ink bg-paper px-3.5 py-2 text-xs font-bold text-ink hover:border-ink"
+                    className="px-2 py-2 text-sm font-bold text-sky-deep underline-offset-4 hover:underline"
                   >
                     Predictions
                   </Link>
@@ -187,7 +187,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => handleStartSim(m.matchId)}
-                      className="rounded-doodle border-2 border-sun-deep bg-sun-soft px-3 py-2 text-xs font-bold text-sun-deep hover:bg-sun-soft"
+                      className="px-2 py-2 text-sm font-bold text-sun-deep underline-offset-4 hover:underline"
                     >
                       Start Simulator
                     </button>

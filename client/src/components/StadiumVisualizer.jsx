@@ -150,7 +150,7 @@ export default function StadiumVisualizer({ latestBall }) {
   const isBoundary = !latestBall?.wicket && (latestBall?.runsBat ?? 0) >= 4;
 
   return (
-    <div className="relative overflow-hidden rounded-doodle border-2 border-ink bg-sky-soft">
+    <div className="relative overflow-hidden bg-sky-soft">
       <svg
         viewBox="0 -22 640 262"
         preserveAspectRatio="xMidYMid slice"
@@ -296,7 +296,7 @@ export default function StadiumVisualizer({ latestBall }) {
             <g transform={`translate(${labelX}, ${labelY})`}>
               <g className="shot-label">
                 <path
-                  d={`M${-labelHalf}-15q${labelHalf}-4 ${labelHalf * 2} 0 4 12-1 25-${labelHalf} 4-${labelHalf * 2 - 2} 0-5-12-1-25z`}
+                  d={`M${-labelHalf}-14h${labelHalf * 2}v24h${-labelHalf * 2}z`}
                   fill="var(--color-card)"
                   stroke={shot.color}
                   strokeWidth="2.5"
@@ -318,17 +318,17 @@ export default function StadiumVisualizer({ latestBall }) {
       </svg>
 
       {/* Bottom-left view mode toggles matching mockup */}
-      <div className="flex items-center gap-1.5 border-t-2 border-ink bg-card p-2 sm:absolute sm:bottom-2.5 sm:left-2.5 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="flex items-center bg-card pt-2 sm:absolute sm:bottom-0 sm:left-0 sm:pt-0">
         {VIEW_MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => setViewMode(m.id)}
             aria-pressed={viewMode === m.id}
-            className={`rounded-doodle border-2 px-2 py-1 text-[11px] font-semibold transition ${
+            className={`px-3 py-1.5 text-xs font-bold transition ${
               viewMode === m.id
-                ? 'border-ink bg-sun text-pen'
-                : 'border-ink bg-card text-ink hover:bg-sun-soft'
+                ? 'bg-sun text-pen'
+                : 'bg-card text-ink hover:bg-sun-soft'
             }`}
           >
             {m.label}
