@@ -3,31 +3,37 @@ import { postChat } from '../lib/api.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { Doodle, DoodleNote } from './Doodles.jsx';
 
+const QUICK_REPLIES = ['What a shot!', 'Six!', 'Great over!', 'Come on!', 'Out!'];
+
 export default function ChatPanel({ matchId, messages }) {
   const { isAuthenticated, token, openAuthModal } = useAuth();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function send(message) {
     if (!isAuthenticated) {
       openAuthModal();
       return;
     }
-    const trimmed = text.trim();
-    if (!trimmed) return;
+    const trimmed = message.trim();
+    if (!trimmed || sending) return;
 
     setSending(true);
     setError(null);
     try {
       await postChat(matchId, { text: trimmed }, token);
-      setText('');
+      if (message === text) setText('');
     } catch (err) {
       setError(err.message || 'Could not send message');
     } finally {
       setSending(false);
     }
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    send(text);
   }
 
   return (
@@ -86,6 +92,19 @@ export default function ChatPanel({ matchId, messages }) {
             <label htmlFor="chat-input" className="sr-only">
               Send a chat message
             </label>
+            <div className="flex flex-wrap gap-2 pb-1" role="group" aria-label="Quick replies">
+              {QUICK_REPLIES.map((reply) => (
+                <button
+                  key={reply}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => send(reply)}
+                  className="border-2 border-line px-2.5 py-1 text-xs font-bold hover:border-ink disabled:opacity-50"
+                >
+                  {reply}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <input
                 id="chat-input"

@@ -38,6 +38,7 @@ export function useMatchSocket(matchId) {
   const [leaderboard, setLeaderboard] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
   const [summaries, setSummaries] = useState([]);
+  const [viewers, setViewers] = useState(null);
   const [announcement, setAnnouncement] = useState('');
   const [socketEpoch, setSocketEpoch] = useState(0);
 
@@ -205,6 +206,10 @@ export function useMatchSocket(matchId) {
             });
             break;
           }
+          case 'viewers': {
+            setViewers(msg.count);
+            break;
+          }
           case 'leaderboard': {
             setLeaderboard(msg.leaderboard ?? []);
             break;
@@ -233,6 +238,7 @@ export function useMatchSocket(matchId) {
       socket.addEventListener('close', () => {
         if (closedByCleanup) return;
         attemptRef.current += 1;
+        setViewers(null);
         const base = Math.min(1000 * 2 ** (attemptRef.current - 1), 15_000);
         const jitter = Math.floor(Math.random() * 500);
         setConnectionStatus('reconnecting');
@@ -261,6 +267,7 @@ export function useMatchSocket(matchId) {
     leaderboard,
     chatMessages,
     summaries,
+    viewers,
     announcement,
   };
 }

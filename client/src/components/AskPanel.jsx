@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { suggestQuestions } from '@krikbuzz/shared/insights.js';
 import { askMatchQuestion } from '../lib/api.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { Doodle } from './Doodles.jsx';
-
-const SUGGESTED_QUESTIONS = [
-  'Who is playing right now?',
-  'What is the current score?',
-  'Who is the top scorer?',
-  'Who is the top wicket-taker?',
-  'What is the current run rate?',
-  'What was the last wicket?',
-];
 
 export default function AskPanel({ matchId, scorecard, onClose }) {
   const { isAuthenticated, token, openAuthModal } = useAuth();
@@ -164,7 +156,7 @@ export default function AskPanel({ matchId, scorecard, onClose }) {
         <div>
           <p className="mb-1.5 text-xs font-semibold text-ink-soft">Suggested Questions</p>
           <div className="flex flex-col items-start">
-            {SUGGESTED_QUESTIONS.map((q) => (
+            {suggestQuestions(scorecard).map((q) => (
               <button
                 key={q}
                 type="button"

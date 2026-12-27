@@ -4,6 +4,7 @@ import { Match } from '../models/Match.js';
 import { serializeBall } from '../services/matchService.js';
 
 const HEARTBEAT_MS = 30_000;
+const VIEWERS_DEBOUNCE_MS = 400;
 const MAX_BUFFERED_BYTES = 1024 * 1024; // 1 MiB slow-client cutoff
 
 function sendSafe(ws, raw) {
@@ -24,6 +25,18 @@ export function attachHub(server, { bus } = {}) {
   const wss = new WebSocketServer({ server, path: '/ws' });
   /** @type {Map<string, Set<{ ws: WebSocket, mode: 'buffering'|'live', queue: Array<{ raw: string, type: string, seq?: number }> }>>} */
   const rooms = new Map();
+  const viewerTimers = new Map();
+
+  /** Tell a room how many are connected. Debounced, so a burst of joins sends one message. */
+  function announceViewers(matchId) {
+    if (viewerTimers.has(matchId)) return;
+    const timer = setTimeout(() => {
+      viewerTimers.delete(matchId);
+      broadcast(matchId, { type: 'viewers', count: rooms.get(matchId)?.size ?? 0 });
+    }, VIEWERS_DEBOUNCE_MS);
+    timer.unref?.();
+    viewerTimers.set(matchId, timer);
+  }
 
   function addClient(matchId, client) {
     let room = rooms.get(matchId);
@@ -32,14 +45,17 @@ export function attachHub(server, { bus } = {}) {
       rooms.set(matchId, room);
     }
     room.add(client);
+    announceViewers(matchId);
   }
 
   function removeClient(matchId, client) {
     const room = rooms.get(matchId);
     if (!room) return;
-    room.delete(client);
+    if (!room.delete(client)) return;
     if (room.size === 0) {
       rooms.delete(matchId);
+    } else {
+      announceViewers(matchId);
     }
   }
 
@@ -183,6 +199,8 @@ export function attachHub(server, { bus } = {}) {
     close() {
       unsubscribeBus?.();
       clearInterval(heartbeat);
+      for (const timer of viewerTimers.values()) clearTimeout(timer);
+      viewerTimers.clear();
       for (const ws of wss.clients) {
         ws.terminate();
       }

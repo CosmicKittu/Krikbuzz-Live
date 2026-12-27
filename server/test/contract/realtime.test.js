@@ -93,6 +93,23 @@ describe('Realtime WebSocket hub & reconnect replay', () => {
     expect(negSince.code).toBe(1008);
   });
 
+  it('tells fans how many are watching when someone joins or leaves', async () => {
+    const counts = [];
+    const ws1 = await openSocket(`ws://127.0.0.1:${port}/ws?matchId=demo`);
+    ws1.on('message', (data) => {
+      const msg = JSON.parse(data.toString());
+      if (msg.type === 'viewers') counts.push(msg.count);
+    });
+    const ws2 = await openSocket(`ws://127.0.0.1:${port}/ws?matchId=demo`);
+    await waitForCount(counts, 1);
+    expect(counts.at(-1)).toBe(2);
+
+    ws2.close();
+    await waitForCount(counts, 2);
+    expect(counts.at(-1)).toBe(1);
+    ws1.close();
+  });
+
   it('replays missed balls on reconnect with zero gaps, duplicates, or reordering—even when live balls arrive mid-replay', async () => {
     // 1. Connect live and receive balls 1..3
     const ws1 = await openSocket(`ws://127.0.0.1:${port}/ws?matchId=demo`);

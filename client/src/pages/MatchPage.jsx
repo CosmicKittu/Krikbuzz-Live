@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMatchSocket } from '../hooks/useMatchSocket.js';
 import ScoreHeader, { LiveScoreTicker } from '../components/ScoreHeader.jsx';
 import BallFeed from '../components/BallFeed.jsx';
+import ChaseChart from '../components/ChaseChart.jsx';
+import MatchInsights from '../components/MatchInsights.jsx';
 import ScorecardPanel from '../components/ScorecardPanel.jsx';
 import PredictionsPanel, { InlinePredictionCard } from '../components/PredictionsPanel.jsx';
 import ChatPanel from '../components/ChatPanel.jsx';
@@ -45,6 +47,7 @@ export default function MatchPage() {
     leaderboard,
     chatMessages,
     summaries,
+    viewers,
     announcement,
   } = useMatchSocket(id);
 
@@ -115,6 +118,7 @@ export default function MatchPage() {
               scorecard={scorecard}
               balls={balls}
               connectionStatus={connectionStatus}
+              viewers={viewers}
             />
 
             {/* Inline Quick Prediction card on mobile (matching Screen 3) */}
@@ -128,7 +132,10 @@ export default function MatchPage() {
               />
             </div>
 
-            <BallFeed balls={balls} summaries={summaries} />
+            <MatchInsights scorecard={scorecard} balls={balls} />
+            <ChaseChart key={cycle} scorecard={scorecard} />
+
+            <BallFeed balls={balls} summaries={summaries} scorecard={scorecard} />
           </div>
 
           {/* Desktop Ask Krikbuzz AI persistent right sidebar (matching Screen 2) */}

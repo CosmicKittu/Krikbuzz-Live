@@ -86,7 +86,46 @@ export function LiveScoreTicker({ match, scorecard, connectionStatus }) {
   );
 }
 
-export default function ScoreHeader({ match, scorecard, balls = [], connectionStatus }) {
+/** Runs made against balls used: the bar ahead of the marker means ahead of the asking rate. */
+function ChaseProgress({ innings }) {
+  const totalBalls = innings.oversPerInnings * 6;
+  const runsPct = Math.min(100, (innings.runs / innings.target) * 100);
+  const ballsPct = Math.min(100, (innings.legalBalls / totalBalls) * 100);
+  return (
+    <div>
+      <div
+        role="img"
+        aria-label={`${innings.runs} of ${innings.target} runs made, ${innings.legalBalls} of ${totalBalls} balls used`}
+        className="relative h-3 bg-line"
+      >
+        <div
+          className="h-full bg-leaf transition-[width] duration-300"
+          style={{ width: `${runsPct}%` }}
+        />
+        <span
+          className="absolute -top-1 h-5 w-1 -translate-x-1/2 bg-ink transition-[left] duration-300"
+          style={{ left: `${ballsPct}%` }}
+        />
+      </div>
+      <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-ink-soft" aria-hidden="true">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-4 bg-leaf" /> Runs made ({Math.round(runsPct)}%)
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-3 w-1 bg-ink" /> Balls used ({Math.round(ballsPct)}%)
+        </span>
+      </p>
+    </div>
+  );
+}
+
+export default function ScoreHeader({
+  match,
+  scorecard,
+  balls = [],
+  connectionStatus,
+  viewers = null,
+}) {
   const activeInnNum = scorecard?.currentInnings ?? 1;
   const activeInn = scorecard?.innings?.[activeInnNum] ?? scorecard?.innings?.[1];
   const inn1 = scorecard?.innings?.[1];
@@ -124,13 +163,18 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
           {match?.title || `Match ${match?.matchId}`} · Cycle {match?.cycle ?? 1} ·{' '}
           {match?.oversPerInnings ?? 20} Overs
         </p>
-        <span
-          role="status"
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
-        >
-          <span aria-hidden="true">●</span>
-          {statusPill.label}
-        </span>
+        <div className="flex items-center gap-3">
+          {viewers > 0 && (
+            <span className="text-xs font-bold tabular-nums text-ink-soft">{viewers} watching</span>
+          )}
+          <span
+            role="status"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${statusPill.classes}`}
+          >
+            <span aria-hidden="true">●</span>
+            {statusPill.label}
+          </span>
+        </div>
       </div>
 
       {/* Main score banner */}
@@ -184,6 +228,10 @@ export default function ScoreHeader({ match, scorecard, balls = [], connectionSt
               <TeamCrest shortName={activeInn.bowlingTeam?.shortName} variant="secondary" />
             </div>
           </div>
+
+          {activeInn.target !== null && !scorecard?.completed && (
+            <ChaseProgress innings={activeInn} />
+          )}
 
           {/* Metrics strip (CRR · RRR · Projected) */}
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm tabular-nums text-ink-soft">

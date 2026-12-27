@@ -36,6 +36,7 @@ Do not use Socket.IO. The contract tests connect with a plain WebSocket, and Soc
 shared/            Pure code used by both server and client
   scoring.js       applyBall(state, ball) -> state, the only scoring logic
   buckets.js       bucketFor(runs), pointsFor(predicted, actual)
+  insights.js      Performers, key moments, chase comparison and suggested questions, read from scoring state
 server/
   src/
     index.js       Starts HTTP, WebSocket hub and simulator
@@ -117,6 +118,7 @@ Every message is JSON with a `type`:
 | `leaderboard` | `{ leaderboard }` |
 | `prediction_window` | `{ innings, over }`, the over now open |
 | `innings_summary` | `{ innings, summary, highlights }` |
+| `viewers` | `{ count }`, open connections to this match on this server, sent when it changes **[decision]** |
 
 Only `ball` messages carry a field called `seq`, so nothing else can be mistaken for a ball. Reading the feed needs no token. Chat and predictions are sent over HTTP and broadcast over the socket.
 
