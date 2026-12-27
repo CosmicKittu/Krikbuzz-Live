@@ -1,0 +1,44 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Values marked `sync: false` are asked for when the Blueprint is first created.
+services:
+  - type: web
+    name: krikbuzz-live-api
+    runtime: node
+    plan: free
+    region: singapore # cannot be changed after creation
+    buildCommand: npm ci
+    startCommand: npm --workspace=server run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_ORIGIN # e.g. https://krikbuzz-live.onrender.com
+        sync: false
+      # Optional: add LLM_API_KEY in the dashboard to turn on AI-written text.
+
+  - type: web
+    name: krikbuzz-live
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./client/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_BASE # e.g. https://krikbuzz-live-api.onrender.com
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

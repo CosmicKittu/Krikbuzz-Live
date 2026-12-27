@@ -77,6 +77,17 @@ All environment variables are listed in [`.env.example`](./.env.example) and val
 - `SPORTSDB_API_KEY` (default `123`, TheSportsDB's public free key; real fixtures and results on the home page)
 - `DEMO_OVERS` (default `20`)
 - `REDIS_URL` (optional, for multi-instance scale-out)
+- `TRUST_PROXY_HOPS` (default `0`; number of reverse proxies in front of the server, used to find the client IP for rate limits)
+
+## Deployment
+
+[`render.yaml`](./render.yaml) deploys the API and the client to Render's free plan, with MongoDB Atlas as the database.
+
+1. Create a free Atlas cluster and copy its connection string, with `/krikbuzz` as the database name.
+2. Push this repository to GitHub, then choose **New > Blueprint** in Render and select it.
+3. Fill in the values Render asks for. Choose a strong `ADMIN_PASSWORD`: it is only used when the admin is first created.
+4. Check that `CLIENT_ORIGIN` and `VITE_API_BASE` match the URLs Render assigned (no trailing slash). If you change `VITE_API_BASE`, redeploy the client.
+5. Free servers sleep after 15 minutes without traffic, which pauses the simulator. Point an uptime monitor at `/api/health` every 5 minutes.
 
 ## Seeded Test Account
 

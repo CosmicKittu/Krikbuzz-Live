@@ -26,6 +26,7 @@ const envSchema = z.object({
   DEMO_OVERS: z.coerce.number().int().min(1).max(50).default(20),
   SPORTSDB_API_KEY: z.string().min(1).default('123'),
   REDIS_URL: z.string().optional().default(''),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
 });
 
 export function loadConfig(env = process.env) {
@@ -55,6 +56,7 @@ export function loadConfig(env = process.env) {
     demoOvers: data.DEMO_OVERS,
     sportsDbApiKey: data.SPORTSDB_API_KEY,
     redisUrl: data.REDIS_URL,
+    trustProxyHops: data.TRUST_PROXY_HOPS,
   });
 }
 

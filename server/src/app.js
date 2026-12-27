@@ -20,6 +20,9 @@ export function createApp({ bus, simulator, realMatches = createRealMatchesServi
   app.locals.bus = resolvedBus;
   app.locals.simulator = resolvedSimulator;
 
+  // Rate limits key on req.ip. Too high a hop count lets clients spoof it via X-Forwarded-For.
+  app.set('trust proxy', config.trustProxyHops);
+
   app.use(helmet());
   app.use(
     cors({
